@@ -40,6 +40,7 @@ enum Stage: String, CaseIterable, Identifiable {
     case DSPasswordStrength
     case DSSwipeDeck
     case DSHeatmap
+    case DSRulerPicker
     case OnboardingFlow, SettingsFlow, CheckoutFlow
 
     var id: String { rawValue }

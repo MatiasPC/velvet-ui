@@ -68,6 +68,7 @@ struct StageView: View {
         case .DSPasswordStrength:  PasswordStrengthStage(autoplay: autoplay)
         case .DSSwipeDeck:         SwipeDeckStage(autoplay: autoplay)
         case .DSHeatmap:           HeatmapStage(autoplay: autoplay)
+        case .DSRulerPicker:       RulerPickerStage(autoplay: autoplay)
         case .OnboardingFlow:      OnboardingFlowStage()
         case .SettingsFlow:        SettingsFlowStage()
         case .CheckoutFlow:        CheckoutFlowStage()
