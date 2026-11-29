@@ -664,6 +664,22 @@
       "stage": "DSCircularSlider"
     },
     {
+      "name": "DSRulerPicker",
+      "category": "inputs",
+      "summary": "A value on a ruler (body weight, height, tip, temperature): drag or flick a tape of ticks under a fixed needle, it springs onto a notch, ticking each one and stopping firmly at the ends.",
+      "symbols": [
+        "DSRulerPicker"
+      ],
+      "files": [
+        "Sources/VelvetUI/Components/DSRulerPicker.swift"
+      ],
+      "dependencies": [
+        "DSSlider"
+      ],
+      "docs": "docs/components/DSRulerPicker.md",
+      "stage": "DSRulerPicker"
+    },
+    {
       "name": "DSLikeButton",
       "category": "inputs",
       "summary": "A like / favorite / bookmark toggle: the symbol swaps with a replace transition, pops, and radiates one filled halo; optional rolling count.",

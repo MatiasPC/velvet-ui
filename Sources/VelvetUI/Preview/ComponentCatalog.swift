@@ -89,6 +89,7 @@ struct ComponentCatalog: View {
     @State private var rangePrice: ClosedRange<Double> = 100...400
     @State private var heatmapDay: Date?
     @State private var dialTemperature: Double = 21
+    @State private var rulerHeight: Double = 172
     @State private var catalogReaction: String? = "❤️"
     @State private var catalogIndexJump: String?
 
@@ -877,6 +878,16 @@ struct ComponentCatalog: View {
                         }
                         .frame(maxWidth: 240)
                         .frame(maxWidth: .infinity)
+                    }
+                }
+
+                // MARK: - Ruler Picker
+                section("Ruler Picker") {
+                    DSCard {
+                        VStack(spacing: DSSpacing.md) {
+                            Text("\(Int(rulerHeight)) cm").ds(.title2)
+                            DSRulerPicker(value: $rulerHeight, in: 120...220, accessibilityLabel: "Height")
+                        }
                     }
                 }
 

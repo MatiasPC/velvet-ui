@@ -713,6 +713,18 @@ A 270° arc open at the bottom (start 135°, clockwise over the top), DSSlider's
 
 ---
 
+## DSRulerPicker  ✅
+
+`Components/DSRulerPicker.swift`. Depends on `DSSlider.swift` (`DSSliderScale`).
+
+```swift
+DSRulerPicker(value: Binding<Double>, in bounds: ClosedRange<Double>, step: Double = 1, accent: Color? = nil, accessibilityLabel: String = "Ruler")
+```
+
+A tape of ticks (10 pt apart; short, half-height every 5, tall and labelled every 10, counted from zero) that slides under a fixed accent needle, both edges faded by a gradient mask. The tape is a `Canvas` in a private `Animatable` view driven by one value, the value under the needle, so a settle is one spring and only the ticks on screen are drawn. A drag follows the finger 1:1 (left brings higher values); the release projects `predictedEndTranslation`, snaps, and springs there (`springSmooth`, `DSAnimation.fast` under Reduce Motion). The rules are internal and unit-tested: `DSRulerPickerLogic` (`value(from:translation:)`, `restingValue(from:predictedTranslation:)`, `offset(of:display:)`, `ticks(display:halfWidth:)`, `kind(ofNotch:)`, `label(for:)`) on top of `DSSliderScale`, and `DSRulerPickerFeedback` (`.selection` per new notch, `.rigid` on arriving at an end). Always left to right. VoiceOver: one adjustable element, one notch per swipe.
+
+---
+
 ## DSRangeSlider  ✅
 
 `Components/DSRangeSlider.swift`. Depends on `DSSlider.swift` (`DSSliderScale`).
