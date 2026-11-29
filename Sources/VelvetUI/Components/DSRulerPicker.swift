@@ -94,10 +94,23 @@ struct DSRulerPickerLogic: Equatable {
         return scale.clamped(scale.clamped(start) - Double(translation / spacing) * step)
     }
 
+    /// How long the finger may rest before lifting and still flick. A touch
+    /// that stops moving sends no more drag updates, so SwiftUI's prediction
+    /// keeps the speed of the last movement; past this pause it is stale.
+    static let flickWindow: TimeInterval = 0.08
+
     /// Where the tape comes to rest after a release: the flick carried on to
-    /// SwiftUI's predicted end of the drag, then onto the nearest notch.
-    func restingValue(from start: Double, predictedTranslation: CGFloat) -> Double {
-        scale.snapped(value(from: start, translation: predictedTranslation))
+    /// SwiftUI's predicted end of the drag, then onto the nearest notch. When
+    /// the finger rested for `flickWindow` or longer before lifting, there is
+    /// no flick: the tape snaps where the finger left it.
+    func restingValue(
+        from start: Double,
+        translation: CGFloat,
+        predictedTranslation: CGFloat,
+        restBeforeLift: TimeInterval = 0
+    ) -> Double {
+        let flicked = restBeforeLift.isFinite && restBeforeLift < Self.flickWindow
+        return scale.snapped(value(from: start, translation: flicked ? predictedTranslation : translation))
     }
 
     /// Horizontal distance from the needle to `value` while `display` is under it.
@@ -232,6 +245,8 @@ public struct DSRulerPicker: View {
     @State private var display: Double
     /// Where the current drag started, `nil` between drags.
     @State private var dragStart: Double?
+    /// When the finger last moved, to tell a flick from a rest-then-lift.
+    @State private var lastMove: Date?
     @State private var feedback = DSRulerPickerFeedback()
     @State private var width: CGFloat = 0
     /// Resets on end *and* on cancel, so a stolen touch still settles.
@@ -335,6 +350,7 @@ public struct DSRulerPicker: View {
                 guard isEnabled else { return }
                 if dragStart == nil { begin() }
                 guard let start = dragStart else { return }
+                lastMove = gesture.time
                 display = logic.value(from: start, translation: gesture.translation.width)
                 let notch = logic.scale.snapped(display)
                 if notch != value { value = notch }
@@ -342,7 +358,12 @@ public struct DSRulerPicker: View {
             }
             .onEnded { gesture in
                 guard let start = dragStart else { return }
-                let target = logic.restingValue(from: start, predictedTranslation: gesture.predictedEndTranslation.width)
+                let target = logic.restingValue(
+                    from: start,
+                    translation: gesture.translation.width,
+                    predictedTranslation: gesture.predictedEndTranslation.width,
+                    restBeforeLift: lastMove.map { gesture.time.timeIntervalSince($0) } ?? 0
+                )
                 // A flick that carries the tape on to an end lands on its detent.
                 fire(feedback.haptic(for: target, atBound: logic.scale.isAtBound(target)))
                 settle(at: target)
@@ -358,6 +379,7 @@ public struct DSRulerPicker: View {
     /// Glides the tape onto `target` and ends the drag.
     private func settle(at target: Double) {
         dragStart = nil
+        lastMove = nil
         feedback.reset()
         withAnimation(reduceMotion ? DSAnimation.fast : DSAnimation.springSmooth) { display = target }
         if value != target { value = target }

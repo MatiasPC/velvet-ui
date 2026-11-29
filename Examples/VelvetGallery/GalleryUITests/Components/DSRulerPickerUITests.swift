@@ -3,8 +3,9 @@ import XCTest
 /// DSRulerPicker on its stage: a height ruler, 120–220 cm in whole centimetres,
 /// starting at 170, one adjustable element "Height". Notches are 10 pt apart and
 /// dragging left brings higher values under the needle, so a slow drag of
-/// 100 pt moves the value by 10 on any screen size. Each drag holds still at
-/// the end so no flick momentum is added.
+/// 100 pt moves the value by 10 on any screen size. Each drag rests at the
+/// end before lifting, which the ruler treats as "no flick", so the value is
+/// exactly where the finger left the tape.
 final class DSRulerPickerUITests: XCTestCase {
     @MainActor
     func testDraggingTheTapeMovesTheValueAndHoldsAtTheEnds() {
@@ -37,7 +38,13 @@ final class DSRulerPickerUITests: XCTestCase {
         // Far past the low end: the tape stops at the minimum, never beyond it.
         drag(-150)
         XCTAssertTrue(ruler.waitForValue("180"), "Got \(ruler.stringValue ?? "nil")")
-        for _ in 0..<3 { drag(ruler.frame.width * 0.45) }
+        // Three edge-to-edge drags, ~85% of the width each: well past 60 notches.
+        let nearLeading = ruler.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5))
+        let nearTrailing = ruler.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+        for _ in 0..<3 {
+            nearLeading.press(forDuration: 0.1, thenDragTo: nearTrailing,
+                              withVelocity: .slow, thenHoldForDuration: 0.3)
+        }
         XCTAssertTrue(ruler.waitForValue("120"), "Got \(ruler.stringValue ?? "nil")")
 
         // And it moves on again from there.

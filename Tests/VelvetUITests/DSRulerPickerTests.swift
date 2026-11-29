@@ -69,12 +69,24 @@ final class DSRulerPickerTests: XCTestCase {
     }
 
     func testAReleaseSnapsAndAFlickCarriesOn() {
-        XCTAssertEqual(height.restingValue(from: 170, predictedTranslation: -34), 173)
-        XCTAssertEqual(height.restingValue(from: 170, predictedTranslation: -36), 174)
-        XCTAssertEqual(height.restingValue(from: 170, predictedTranslation: -400), 210,
+        XCTAssertEqual(height.restingValue(from: 170, translation: -34, predictedTranslation: -34), 173)
+        XCTAssertEqual(height.restingValue(from: 170, translation: -36, predictedTranslation: -36), 174)
+        XCTAssertEqual(height.restingValue(from: 170, translation: -100, predictedTranslation: -400), 210,
                        "The predicted end of a flick decides where the tape rests.")
-        XCTAssertEqual(height.restingValue(from: 170, predictedTranslation: 2_000), 120)
-        XCTAssertEqual(weight.restingValue(from: 68.4, predictedTranslation: -14), 68.5, accuracy: 1e-9)
+        XCTAssertEqual(height.restingValue(from: 170, translation: 100, predictedTranslation: 2_000), 120)
+        XCTAssertEqual(weight.restingValue(from: 68.4, translation: -14, predictedTranslation: -14), 68.5, accuracy: 1e-9)
+    }
+
+    func testRestingBeforeLiftingCancelsTheFlick() {
+        // A still finger sends no updates, so the prediction keeps the last speed.
+        XCTAssertEqual(height.restingValue(from: 170, translation: -100, predictedTranslation: -135,
+                                           restBeforeLift: 0.3), 180)
+        XCTAssertEqual(height.restingValue(from: 170, translation: -100, predictedTranslation: -135,
+                                           restBeforeLift: 0.02), 184)
+        XCTAssertEqual(height.restingValue(from: 170, translation: -100, predictedTranslation: -135,
+                                           restBeforeLift: DSRulerPickerLogic.flickWindow), 180)
+        XCTAssertEqual(height.restingValue(from: 170, translation: -100, predictedTranslation: -135,
+                                           restBeforeLift: .infinity), 180)
     }
 
     func testOffsetIsTheDistanceFromTheNeedle() {

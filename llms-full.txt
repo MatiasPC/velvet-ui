@@ -4857,7 +4857,7 @@ struct RulerPickerVariantsDemo: View {
 
 - Notches sit 10 pt apart. Every notch has a short tick, every fifth a half-height one and every tenth a tall, labelled one. Ticks are counted from zero, so `35...200` still has its labels on 40, 50, 60. Labels use as many decimals as `step` needs.
 - Dragging left brings higher values under the needle. The tape follows the finger 1:1 and the binding moves notch by notch as you drag.
-- Let go and the tape carries on with the flick's momentum (SwiftUI's predicted end of the drag), then springs (`springSmooth`) onto the nearest notch. A slow release just snaps. The tape stops at both ends: no ticks are drawn past the bounds.
+- Let go and the tape carries on with the flick's momentum (SwiftUI's predicted end of the drag), then springs (`springSmooth`) onto the nearest notch. A slow release just snaps, and so does a finger that rests for 0.08 s or more before lifting: the tape stays where you put it. The tape stops at both ends: no ticks are drawn past the bounds.
 - Set the binding yourself (a preset button) and the tape springs there.
 - Haptics: a `.selection` tick for every notch that passes the needle while the finger is down, and a firm `.rigid` detent on arriving at either end (instead of the tick). Grabbing the tape is silent. A flick that lands somewhere new ticks once when it lets go.
 - Both edges fade out, so the tape reads as running on past the edge. The needle is a capsule with a small shadow.
