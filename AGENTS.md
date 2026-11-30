@@ -89,7 +89,7 @@ Velvet targets iOS 18+ and macOS 15+.
 | Expandable section, FAQ row | `DSDisclosureGroup(_:subtitle:icon:initiallyExpanded:content:)` | Use this, not the stock `DisclosureGroup`. `isExpanded:` instead of `initiallyExpanded:` for state you own (accordion). |
 | Rows in a group | `DSListCell(title:subtitle:leading:trailing:action:)` + `DSDivider` | Inside `DSCard(padding: 0)`. |
 | Status label / unread count | `DSBadge(_:variant:)`, `DSCountBadge(count:)` | |
-| Person | `DSAvatar(name:imageURL:size:)` | Falls back to initials. |
+| Person | `DSAvatar(name:imageURL:size:)` | Falls back to initials; VoiceOver reads the name. |
 | Transient message | `.dsToast($toast, edge:)` with `DSToastValue(_:type:duration:)` | Slides in, fires its haptic, auto-dismisses, flicks away, announces itself. `DSToast(_:type:)` is the bare banner. |
 | Nothing to show | `DSEmptyState(icon:title:message:actionTitle:action:)` | |
 | Loading layout | `.dsSkeleton(isLoading)` or `DSSkeleton` blocks | |

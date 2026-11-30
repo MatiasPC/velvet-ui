@@ -75,7 +75,7 @@ struct BadgeDemo: View {
 | `.filled` | Accent fill, `theme.onAccent` text | Color fill, `textOnPrimary` text |
 | `.outline` | No fill, 1pt `theme.ink` outline and text | Color outline and text |
 
-`DSCountBadge` is always a filled capsule with `textOnPrimary` text, at least `DSSpacing.lg` square.
+`DSCountBadge` is always a filled capsule with `textOnPrimary` text, at least `DSSpacing.lg` square at the default text size (more at larger sizes).
 
 ## Behavior
 
@@ -85,7 +85,7 @@ struct BadgeDemo: View {
 ## Accessibility
 
 - `DSBadge` and `DSCountBadge` are plain text, so VoiceOver reads the label or the number as shown (`99+` is read as written). Add context from outside, for example `.accessibilityLabel("3 unread notifications")` on the count badge or on the view it decorates.
-- Dynamic Type: both badges keep a fixed size for now (fixed-size fonts from the `.buttonSmall` / `.badge` text styles); they do not grow with the user's text size. Keep badge text short.
+- Dynamic Type: `DSBadge` text scales with the user's text size, like any `.ds(_:)` text, and the pill grows with it. `DSCountBadge` scales its number and its minimum size up to `xxxLarge` and stops there: it sits on icons and tab items that keep a fixed size, and at accessibility sizes it would cover them. Keep badge text short.
 
 ## See also
 

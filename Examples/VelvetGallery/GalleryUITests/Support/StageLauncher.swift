@@ -9,12 +9,14 @@ enum StageLauncher {
     }
 
     /// Launches `stage` in `scheme` with autoplay off and waits until the stage
-    /// is on screen. Fails the test if it never appears.
+    /// is on screen. Fails the test if it never appears. `extraArguments` are
+    /// appended to the launch arguments (for example a Dynamic Type size).
     @MainActor
     @discardableResult
     static func launch(
         _ stage: String,
         scheme: Scheme = .light,
+        extraArguments: [String] = [],
         file: StaticString = #filePath,
         line: UInt = #line
     ) -> XCUIApplication {
@@ -24,7 +26,7 @@ enum StageLauncher {
             "-VelvetAppearance", scheme.rawValue,
             "-VelvetStageAutoplay", "NO",
             "-VelvetStageBackground", "neutral",
-        ]
+        ] + extraArguments
         app.launch()
 
         // Any element type: a stage whose root is a ScrollView surfaces the

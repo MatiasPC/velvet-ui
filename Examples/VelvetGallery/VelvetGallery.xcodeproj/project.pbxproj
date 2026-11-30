@@ -82,6 +82,7 @@
 		8DCD4B31BFF51F428810DFDF /* StageSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5973D58C048E9EDA0F9F336 /* StageSmokeTests.swift */; };
 		6F03C22000D5D50EE2DEB6BC /* StageLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 147494E5941BC06B9A6A4645 /* StageLauncher.swift */; };
 		7A8B6235209934820F1F6286 /* DSToggleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D7C15171A6834C43246986 /* DSToggleUITests.swift */; };
+		4170F6AA8EBBB224D72D9616 /* DSBadgeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DFE9DACE6B1CB4E5B469FFE /* DSBadgeUITests.swift */; };
 		C1E60F379D80F2CA66564BD6 /* DSLikeButtonUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FC271F5C25BC04BFC5A211 /* DSLikeButtonUITests.swift */; };
 		5F0993FAC2F09BD4227ADAD2 /* DSKeypadUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 320E96A50132744991C35DE0 /* DSKeypadUITests.swift */; };
 		495C01732177BC8A98A2F705 /* DSTagFieldUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84C20F1412BC9FFD2B3400A /* DSTagFieldUITests.swift */; };
@@ -196,6 +197,7 @@
 		E5973D58C048E9EDA0F9F336 /* StageSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageSmokeTests.swift; sourceTree = "<group>"; };
 		147494E5941BC06B9A6A4645 /* StageLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageLauncher.swift; sourceTree = "<group>"; };
 		77D7C15171A6834C43246986 /* DSToggleUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSToggleUITests.swift; sourceTree = "<group>"; };
+		1DFE9DACE6B1CB4E5B469FFE /* DSBadgeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSBadgeUITests.swift; sourceTree = "<group>"; };
 		95FC271F5C25BC04BFC5A211 /* DSLikeButtonUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSLikeButtonUITests.swift; sourceTree = "<group>"; };
 		320E96A50132744991C35DE0 /* DSKeypadUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSKeypadUITests.swift; sourceTree = "<group>"; };
 		A84C20F1412BC9FFD2B3400A /* DSTagFieldUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSTagFieldUITests.swift; sourceTree = "<group>"; };
@@ -399,6 +401,7 @@
 			isa = PBXGroup;
 			children = (
 				77D7C15171A6834C43246986 /* DSToggleUITests.swift */,
+				1DFE9DACE6B1CB4E5B469FFE /* DSBadgeUITests.swift */,
 				320E96A50132744991C35DE0 /* DSKeypadUITests.swift */,
 				A84C20F1412BC9FFD2B3400A /* DSTagFieldUITests.swift */,
 				9AE45DECFC972054812AC09A /* DSDayStripUITests.swift */,
@@ -598,6 +601,7 @@
 				8DCD4B31BFF51F428810DFDF /* StageSmokeTests.swift in Sources */,
 				6F03C22000D5D50EE2DEB6BC /* StageLauncher.swift in Sources */,
 				7A8B6235209934820F1F6286 /* DSToggleUITests.swift in Sources */,
+				4170F6AA8EBBB224D72D9616 /* DSBadgeUITests.swift in Sources */,
 				5F0993FAC2F09BD4227ADAD2 /* DSKeypadUITests.swift in Sources */,
 				495C01732177BC8A98A2F705 /* DSTagFieldUITests.swift in Sources */,
 				266D89616E0CB2F9C85C2E40 /* DSDayStripUITests.swift in Sources */,

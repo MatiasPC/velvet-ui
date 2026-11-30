@@ -98,7 +98,7 @@ Velvet targets iOS 18+ and macOS 15+.
 | Expandable section, FAQ row | `DSDisclosureGroup(_:subtitle:icon:initiallyExpanded:content:)` | Use this, not the stock `DisclosureGroup`. `isExpanded:` instead of `initiallyExpanded:` for state you own (accordion). |
 | Rows in a group | `DSListCell(title:subtitle:leading:trailing:action:)` + `DSDivider` | Inside `DSCard(padding: 0)`. |
 | Status label / unread count | `DSBadge(_:variant:)`, `DSCountBadge(count:)` | |
-| Person | `DSAvatar(name:imageURL:size:)` | Falls back to initials. |
+| Person | `DSAvatar(name:imageURL:size:)` | Falls back to initials; VoiceOver reads the name. |
 | Transient message | `.dsToast($toast, edge:)` with `DSToastValue(_:type:duration:)` | Slides in, fires its haptic, auto-dismisses, flicks away, announces itself. `DSToast(_:type:)` is the bare banner. |
 | Nothing to show | `DSEmptyState(icon:title:message:actionTitle:action:)` | |
 | Loading layout | `.dsSkeleton(isLoading)` or `DSSkeleton` blocks | |
@@ -2411,7 +2411,7 @@ struct BadgeDemo: View {
 | `.filled` | Accent fill, `theme.onAccent` text | Color fill, `textOnPrimary` text |
 | `.outline` | No fill, 1pt `theme.ink` outline and text | Color outline and text |
 
-`DSCountBadge` is always a filled capsule with `textOnPrimary` text, at least `DSSpacing.lg` square.
+`DSCountBadge` is always a filled capsule with `textOnPrimary` text, at least `DSSpacing.lg` square at the default text size (more at larger sizes).
 
 ## Behavior
 
@@ -2421,7 +2421,7 @@ struct BadgeDemo: View {
 ## Accessibility
 
 - `DSBadge` and `DSCountBadge` are plain text, so VoiceOver reads the label or the number as shown (`99+` is read as written). Add context from outside, for example `.accessibilityLabel("3 unread notifications")` on the count badge or on the view it decorates.
-- Dynamic Type: both badges keep a fixed size for now (fixed-size fonts from the `.buttonSmall` / `.badge` text styles); they do not grow with the user's text size. Keep badge text short.
+- Dynamic Type: `DSBadge` text scales with the user's text size, like any `.ds(_:)` text, and the pill grows with it. `DSCountBadge` scales its number and its minimum size up to `xxxLarge` and stops there: it sits on icons and tab items that keep a fixed size, and at accessibility sizes it would cover them. Keep badge text short.
 
 ## See also
 
@@ -2482,7 +2482,7 @@ struct AvatarDemo: View {
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `name` | `String` | required | Full name. Initials come from the first letter of the first and last words. |
+| `name` | `String` | required | Full name. Initials come from the first letter of the first and last words; VoiceOver reads the name. |
 | `imageURL` | `URL?` | `nil` | Remote photo, loaded with `AsyncImage`. |
 | `size` | `CGFloat` | `40` | Diameter in points. |
 
@@ -2492,6 +2492,9 @@ struct AvatarDemo: View {
 - **Photo**: the image is scaled to fill and clipped to a circle.
 - **Fallback**: while the image loads or if it fails, the initials view is shown instead.
 - A one-word name gives one letter (`"Linus"` gives `L`); `"Ada Lovelace"` gives `AL`; middle names are skipped.
+- Initials are upper-cased and come from words that start with a letter or a digit, so `"grace hopper (she/her)"` gives `GH` and `"🦊 Fox"` gives `F`.
+- A name with no letters or digits (empty, or only emoji) shows a person glyph instead of an empty circle.
+- A negative or non-finite `size` draws nothing instead of an invalid frame.
 
 ## Behavior
 
@@ -2500,7 +2503,7 @@ struct AvatarDemo: View {
 
 ## Accessibility
 
-- The view carries no label of its own: VoiceOver reads the initials text (for example "AL") for the fallback, and nothing useful for a photo. Add `.accessibilityLabel("Ada Lovelace")` from outside, as in the snippet above.
+- VoiceOver reads the avatar as one image named after the person ("Ada Lovelace, image"), for the photo and the initials alike, never the initials themselves. The name is trimmed; a blank name hides the avatar from VoiceOver. Add `.accessibilityLabel(…)` from outside only to say something else (as in the snippet above, where it repeats the name).
 - The initials use a font derived from `size`, so they scale with the avatar, not with Dynamic Type. Choose `size` for the layout you want.
 
 ## See also
