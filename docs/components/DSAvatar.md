@@ -47,7 +47,7 @@ struct AvatarDemo: View {
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `name` | `String` | required | Full name. Initials come from the first letter of the first and last words. |
+| `name` | `String` | required | Full name. Initials come from the first letter of the first and last words; VoiceOver reads the name. |
 | `imageURL` | `URL?` | `nil` | Remote photo, loaded with `AsyncImage`. |
 | `size` | `CGFloat` | `40` | Diameter in points. |
 
@@ -57,6 +57,9 @@ struct AvatarDemo: View {
 - **Photo**: the image is scaled to fill and clipped to a circle.
 - **Fallback**: while the image loads or if it fails, the initials view is shown instead.
 - A one-word name gives one letter (`"Linus"` gives `L`); `"Ada Lovelace"` gives `AL`; middle names are skipped.
+- Initials are upper-cased and come from words that start with a letter or a digit, so `"grace hopper (she/her)"` gives `GH` and `"🦊 Fox"` gives `F`.
+- A name with no letters or digits (empty, or only emoji) shows a person glyph instead of an empty circle.
+- A negative or non-finite `size` draws nothing instead of an invalid frame.
 
 ## Behavior
 
@@ -65,7 +68,7 @@ struct AvatarDemo: View {
 
 ## Accessibility
 
-- The view carries no label of its own: VoiceOver reads the initials text (for example "AL") for the fallback, and nothing useful for a photo. Add `.accessibilityLabel("Ada Lovelace")` from outside, as in the snippet above.
+- VoiceOver reads the avatar as one image named after the person ("Ada Lovelace, image"), for the photo and the initials alike, never the initials themselves. The name is trimmed; a blank name hides the avatar from VoiceOver. Add `.accessibilityLabel(…)` from outside only to say something else (as in the snippet above, where it repeats the name).
 - The initials use a font derived from `size`, so they scale with the avatar, not with Dynamic Type. Choose `size` for the layout you want.
 
 ## See also
