@@ -69,10 +69,11 @@ struct WaveformScreen: View {
                                    accent: DSColors.secondary, accessibilityLabel: "Episode")
                         HStack {
                             Text(WaveformData.clock(episodeProgress * 3_120))
+                                .ds(.caption1, color: DSColors.textSecondary)
                             Spacer()
                             Text("-" + WaveformData.clock((1 - episodeProgress) * 3_120))
+                                .ds(.caption1, color: DSColors.textSecondary)
                         }
-                        .ds(.caption1, color: DSColors.textSecondary)
                     }
                 }
             }
