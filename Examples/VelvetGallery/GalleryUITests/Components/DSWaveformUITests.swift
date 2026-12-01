@@ -4,7 +4,8 @@ import XCTest
 /// adjustable element "Voice message" whose value reads "0:21 of 0:42". A touch
 /// maps straight across the waveform's width, so a tap at the middle is 0:21 on
 /// any screen size (a point is about 0.15 s, well inside the rounding to a
-/// second). VoiceOver swipes move a tenth of the clip in whole seconds: 4 s.
+/// second). The VoiceOver step is pinned in `DSWaveformTests`: XCUIElement has
+/// no `increment()` / `decrement()` on iOS.
 final class DSWaveformUITests: XCTestCase {
     @MainActor
     func testTapAndScrubMoveThePlayheadAndHoldAtTheEnds() {
@@ -31,9 +32,9 @@ final class DSWaveformUITests: XCTestCase {
 
         StageLauncher.attachScreenshot(app, named: "DSWaveform · 0:42", to: self)
 
-        // VoiceOver's swipe down: back 4 s.
-        waveform.decrement()
-        XCTAssertTrue(waveform.waitForValue("0:38 of 0:42"), "Got \(waveform.stringValue ?? "nil")")
+        // A tap from the end jumps back: two thirds is 0:28.
+        point(2.0 / 3.0).tap()
+        XCTAssertTrue(waveform.waitForValue("0:28 of 0:42"), "Got \(waveform.stringValue ?? "nil")")
 
         // And past the start: it holds at the start.
         point(0.5).press(forDuration: 0.1, thenDragTo: point(-0.1), withVelocity: .slow, thenHoldForDuration: 0.2)
