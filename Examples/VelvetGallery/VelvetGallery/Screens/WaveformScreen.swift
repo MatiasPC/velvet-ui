@@ -5,18 +5,21 @@ import VelvetUI
 enum WaveformData {
     /// Speech: syllables in phrases, with pauses between them.
     static func speech(_ count: Int) -> [Double] {
-        (0..<count).map { index in
+        (0..<count).map { index -> Double in
             let t = Double(index)
-            let phrase = max(0, sin(t / 9))
-            return phrase * (0.35 + 0.65 * abs(sin(t * 0.9) * cos(t * 0.37)))
+            let phrase: Double = max(0, sin(t / 9))
+            let syllable: Double = abs(sin(t * 0.9) * cos(t * 0.37))
+            return phrase * (0.35 + 0.65 * syllable)
         }
     }
 
     /// Music: a steadier body with beats.
     static func music(_ count: Int) -> [Double] {
-        (0..<count).map { index in
+        (0..<count).map { index -> Double in
             let t = Double(index)
-            return 0.45 + 0.3 * abs(sin(t / 14)) + (index % 8 == 0 ? 0.25 : 0.1 * abs(cos(t)))
+            let body: Double = 0.45 + 0.3 * abs(sin(t / 14))
+            let beat: Double = index % 8 == 0 ? 0.25 : 0.1 * abs(cos(t))
+            return body + beat
         }
     }
 

@@ -426,10 +426,11 @@ private struct DSWaveformBars: View, Animatable {
 
 #if DEBUG
 /// A speech-like envelope: syllables in phrases, with pauses.
-private let previewSamples: [Double] = (0..<160).map { index in
+private let previewSamples: [Double] = (0..<160).map { index -> Double in
     let t = Double(index)
-    let phrase = max(0, sin(t / 9))
-    return phrase * (0.35 + 0.65 * abs(sin(t * 0.9) * cos(t * 0.37)))
+    let phrase: Double = max(0, sin(t / 9))
+    let syllable: Double = abs(sin(t * 0.9) * cos(t * 0.37))
+    return phrase * (0.35 + 0.65 * syllable)
 }
 
 private struct DSWaveformPreviewHost: View {

@@ -91,6 +91,12 @@ struct ComponentCatalog: View {
     @State private var dialTemperature: Double = 21
     @State private var rulerHeight: Double = 172
     @State private var waveformProgress: Double = 0.35
+    /// A speech-like envelope for the Waveform section.
+    private static let waveformSamples: [Double] = (0..<120).map { index -> Double in
+        let t = Double(index)
+        let syllable: Double = abs(cos(t * 0.7))
+        return abs(sin(t / 6)) * (0.4 + 0.6 * syllable)
+    }
     @State private var catalogReaction: String? = "❤️"
     @State private var catalogIndexJump: String?
 
@@ -815,7 +821,7 @@ struct ComponentCatalog: View {
                             Image(systemName: "play.fill")
                                 .foregroundStyle(DSColors.textSecondary)
                             DSWaveform(
-                                (0..<120).map { abs(sin(Double($0) / 6)) * (0.4 + 0.6 * abs(cos(Double($0) * 0.7))) },
+                                Self.waveformSamples,
                                 progress: $waveformProgress,
                                 duration: 42,
                                 accessibilityLabel: "Voice message"
