@@ -154,6 +154,7 @@ sips -Z 1600 cropped.png --out docs/media/showcase.png
 | `DSCheckbox` | Autoplay: checks three items one by one (tick draws on), then unchecks them. |
 | `DSAudioBars` | Autoplay: a simulated voice drives the level for a few seconds, then the bars ease to rest. |
 | `DSDisclosureGroup` | Autoplay: opens the three FAQ rows in turn (one open at a time), then closes them all. Tap a row by hand to see the press and the spring. |
+| `DSWaveform` | A 0:42 voice message with its time beside it. Autoplay: it plays to 0:25, then the playhead springs to a quarter and to the end, and starts over. Drag by hand for the playhead, the loupe and the stop at each end. |
 | `DSRulerPicker` | A height ruler, 120–220 cm, under a large read-out. Autoplay: the tape springs to 182, 164, both ends, then back to 170. Drag and flick it by hand for the glide, the ticks and the stop at each end. |
 | `DSHeatmap` | Twelve weeks of workouts ending today. Autoplay: the selection lifts a day two days back, then 9, 30, 61 and 5 days back, then today, then clears (the rest dim while one is lifted). Relaunch to see the entrance wave; tap cells by hand for the tick. |
 | `DSSwipeDeck` | A deck of five trips with "Skip" / "Save", a tally and a "Start over" button. Autoplay: the top trip is saved or skipped every couple of seconds (it scales and fades), then the deck refills. Drag by hand for the lean, the chips, the tick at the line and the fly-out. |

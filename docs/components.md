@@ -497,6 +497,18 @@ DSAudioBars(isActive: Bool = true,
 Motion: bar heights are computed analytically from one `TimelineView(.animation)` clock (the `DSParticleField` approach), not N `repeatForever` springs: two summed sines per bar with a per-bar phase offset. The row is an `Animatable` view whose `intensity` (isActive) and `amplitude` (level) are interpolated, so it eases between idle and live (`DSAnimation.normal`) and between levels (`DSAnimation.fast`) without a branch in the view tree. Eased curves, not springs: this is ambience. **CPU:** the timeline is paused unless active, visible (`onAppear`/`onDisappear`), the scene is active and Reduce Motion is off (`DSAudioBarsMath.isTicking`). Reduce Motion: a resting state — idle is a flat line, active freezes on a symmetric bell, and `level` is ignored.
 Theming: fill is `color ?? theme.accent`; sizes come from `DSSpacing` tokens.
 Accessibility: decorative, `accessibilityHidden(true)` — pair with a visible label (e.g. "Listening…"). No haptics: there is no interaction.
+## DSWaveform  ✅
+
+`Components/DSWaveform.swift`.
+
+```swift
+DSWaveform(_ samples: [Double], progress: Binding<Double>, duration: TimeInterval? = nil, accent: Color? = nil, accessibilityLabel: String = "Waveform", onSeek: ((Double) -> Void)? = nil)
+```
+
+The scrubber of a voice message, podcast or recording: one bar per 6 pt (4 pt wide), each the loudest sample in its share of `samples` relative to the loudest overall, centred vertically, a dot at silence. Painted in a `Canvas` twice, the rest tone (`textTertiary`) and then the accent clipped at the playhead, so the fill edge is smooth mid-bar. The row is a private `Animatable` view driven by fill, entrance growth and loupe swell. A `DragGesture(minimumDistance: 0)` jumps on touch and scrubs; while the finger is down the binding follows it, outside writes are ignored, a 2 pt accent playhead shows and bars within 40 pt swell up to 30% (`DSAnimation.interactive`); on lift (or cancel) `onSeek` runs once. Haptics: `.selection` on catching the playhead, `.rigid` on arriving at an end. The rules are internal and unit-tested: `DSWaveformLogic` (`barCount`, `levels(from:count:)`, `barHeight`, `swell(distance:radius:)`, `progress(atX:width:)`, `accessibilityValue(progress:duration:)`, `timeString`, `adjusted(_:direction:duration:)`) and `DSWaveformFeedback`. Always left to right. Reduce Motion: no entrance growth, no loupe. VoiceOver: one adjustable element, "0:21 of 0:42" with a duration (steps of a tenth of the clip in whole seconds, 1–5 s), a percentage without (5% steps).
+
+---
+
 ## DSSlider  ✅
 
 `Components/DSSlider.swift`. Continuous value control — the input Stepper/Rating/Toggle (all discrete) left uncovered.

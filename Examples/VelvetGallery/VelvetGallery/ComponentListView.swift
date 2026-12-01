@@ -63,6 +63,7 @@ struct ComponentListView: View {
                 row("Range Slider", "Two knobs, a span between them") { RangeSliderScreen() }
                 row("Circular Slider", "A value on a dial") { CircularSliderScreen() }
                 row("Ruler Picker", "A tape of ticks under a fixed needle") { RulerPickerScreen() }
+                row("Waveform", "Scrub a clip by its loudness") { WaveformScreen() }
                 row("Rating", "Star input") { RatingScreen() }
                 row("Like Button", "A pop and a halo on the way in") { LikeButtonScreen() }
                 row("Reaction Bar", "Slide across emoji, let go to react") { ReactionBarScreen() }

@@ -90,6 +90,13 @@ struct ComponentCatalog: View {
     @State private var heatmapDay: Date?
     @State private var dialTemperature: Double = 21
     @State private var rulerHeight: Double = 172
+    @State private var waveformProgress: Double = 0.35
+    /// A speech-like envelope for the Waveform section.
+    private static let waveformSamples: [Double] = (0..<120).map { index -> Double in
+        let t = Double(index)
+        let syllable: Double = abs(cos(t * 0.7))
+        return abs(sin(t / 6)) * (0.4 + 0.6 * syllable)
+    }
     @State private var catalogReaction: String? = "❤️"
     @State private var catalogIndexJump: String?
 
@@ -804,6 +811,24 @@ struct ComponentCatalog: View {
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+
+                // MARK: - Waveform
+                section("Waveform") {
+                    DSCard {
+                        HStack(spacing: DSSpacing.sm) {
+                            Image(systemName: "play.fill")
+                                .foregroundStyle(DSColors.textSecondary)
+                            DSWaveform(
+                                Self.waveformSamples,
+                                progress: $waveformProgress,
+                                duration: 42,
+                                accessibilityLabel: "Voice message"
+                            )
+                            Text(DSWaveformLogic.timeString(waveformProgress * 42))
+                                .ds(.numeric, color: DSColors.textSecondary)
+                        }
                     }
                 }
 

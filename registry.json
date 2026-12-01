@@ -680,6 +680,20 @@
       "stage": "DSRulerPicker"
     },
     {
+      "name": "DSWaveform",
+      "category": "inputs",
+      "summary": "Scrub a voice message, podcast or recording by its loudness: bars from your samples, the played part in the accent, touch to jump, drag with a loupe, onSeek once on release.",
+      "symbols": [
+        "DSWaveform"
+      ],
+      "files": [
+        "Sources/VelvetUI/Components/DSWaveform.swift"
+      ],
+      "dependencies": [],
+      "docs": "docs/components/DSWaveform.md",
+      "stage": "DSWaveform"
+    },
+    {
       "name": "DSLikeButton",
       "category": "inputs",
       "summary": "A like / favorite / bookmark toggle: the symbol swaps with a replace transition, pops, and radiates one filled halo; optional rolling count.",
