@@ -297,18 +297,24 @@ public struct DSBreakdownBar: View {
 
     // MARK: Bar
 
+    /// The row is a greedy `Color.clear` that takes the offered width; the parts
+    /// are drawn in its overlay, so their widths (computed from that measured
+    /// width) can never feed back into it. A part sized from the width inside
+    /// the measured stack would overflow it by a gap and grow it every pass.
     private func bar(widths: [CGFloat], selected: Int?) -> some View {
-        HStack(spacing: Metrics.spacing) {
-            ForEach(widths.indices.filter { widths[$0] > 0 }, id: \.self) { index in
-                piece(index, width: widths[index], selected: selected)
+        Color.clear
+            .frame(maxWidth: .infinity, minHeight: Metrics.liftedHeight, maxHeight: Metrics.liftedHeight)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                barWidth = width
             }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, minHeight: Metrics.liftedHeight, maxHeight: Metrics.liftedHeight)
-        .contentShape(Rectangle())
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
-            barWidth = width
-        }
+            .overlay(alignment: .leading) {
+                HStack(spacing: Metrics.spacing) {
+                    ForEach(widths.indices.filter { widths[$0] > 0 }, id: \.self) { index in
+                        piece(index, width: widths[index], selected: selected)
+                    }
+                }
+            }
+            .contentShape(Rectangle())
         .onTapGesture(coordinateSpace: .local) { location in
             tap(atX: location.x, widths: widths)
         }
