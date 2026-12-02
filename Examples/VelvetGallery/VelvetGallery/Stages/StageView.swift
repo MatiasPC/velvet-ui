@@ -70,6 +70,7 @@ struct StageView: View {
         case .DSHeatmap:           HeatmapStage(autoplay: autoplay)
         case .DSRulerPicker:       RulerPickerStage(autoplay: autoplay)
         case .DSWaveform:          WaveformStage(autoplay: autoplay)
+        case .DSBreakdownBar:      BreakdownBarStage(autoplay: autoplay)
         case .OnboardingFlow:      OnboardingFlowStage()
         case .SettingsFlow:        SettingsFlowStage()
         case .CheckoutFlow:        CheckoutFlowStage()
