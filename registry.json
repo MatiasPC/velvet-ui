@@ -374,6 +374,23 @@
       "stage": "DSHeatmap"
     },
     {
+      "name": "DSBreakdownBar",
+      "category": "charts",
+      "summary": "One bar split into parts by share (storage, a budget, macros, a poll) with a legend whose percentages add up to 100; free space for a total, tap a part to lift it.",
+      "symbols": [
+        "DSBreakdownBar",
+        "DSBreakdownSegment"
+      ],
+      "files": [
+        "Sources/VelvetUI/Components/DSBreakdownBar.swift"
+      ],
+      "dependencies": [
+        "DSFlowLayout"
+      ],
+      "docs": "docs/components/DSBreakdownBar.md",
+      "stage": "DSBreakdownBar"
+    },
+    {
       "name": "DSActivityRings",
       "category": "charts",
       "summary": "Concentric goal rings that fill with a spring and close with a glow and a haptic.",

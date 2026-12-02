@@ -848,6 +848,19 @@ A calendar heatmap: a column per week (rows follow `calendar.firstWeekday`), a s
 
 ---
 
+## DSBreakdownBar  ✅
+
+`Components/DSBreakdownBar.swift`. Depends on `DSFlowLayout` (the legend).
+
+```swift
+DSBreakdownBar(_ segments: [DSBreakdownSegment], total: Double? = nil, selection: Binding<String?>? = nil, restLabel: String = "free", showsLegend: Bool = true, accessibilityLabel: String = "Breakdown")
+DSBreakdownSegment(_ label: String, value: Double, color: Color? = nil)
+```
+
+One bar split into parts by share: storage, a budget, macros, a poll, a week's hours. Parts are `RoundedRectangle`s (`DSRadius.xs`) laid side by side in an `HStack` with `DSSpacing.xxxs` gaps, 12 pt tall in a 20 pt row; each is as wide as its share of the room left after the gaps, and a part with any share is at least 4 pt wide (the others give up the difference). With a `total` larger than the sum, the rest of the bar is a flat wash (`washSurface` on a backdrop, `palette.border` off one). Parts without a color take a ramp of the theme accent, from 100% down to 30%. A legend in a `DSFlowLayout` names each part with a dot and a percentage; percentages use the largest remainder so they add up to 100, and a tiny part reads "<1%". With a `selection` binding, a tap on a part (one `onTapGesture` on the bar, mapped from the measured width) or its legend entry toggles it: it grows to 20 pt with an `.sm` shadow and the rest dim to 40%, on `springSnappy`, with a `.selection` haptic; a tap on the free space clears it. Parts grow in from the leading edge one after another (`springSmooth`, 0.06 s apart, capped at 0.36 s). The rules are `DSBreakdownBarLogic` (internal, unit-tested): `shares`, `percentages`, `percentText`, `widths`, `piece(atX:)`, `opacity(at:count:)`, `step`, `accessibilityValue`, `summary` and `revealDelay`. VoiceOver sees one element (adjustable with a binding). Reduce Motion: no entrance, the selection fades.
+
+---
+
 ## dsConfetti  ✅
 
 `Animation/DSConfetti.swift`.

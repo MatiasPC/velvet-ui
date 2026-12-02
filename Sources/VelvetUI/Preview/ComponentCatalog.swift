@@ -88,6 +88,7 @@ struct ComponentCatalog: View {
     @State private var catalogStoryPage = 0
     @State private var rangePrice: ClosedRange<Double> = 100...400
     @State private var heatmapDay: Date?
+    @State private var breakdownPart: String?
     @State private var dialTemperature: Double = 21
     @State private var rulerHeight: Double = 172
     @State private var waveformProgress: Double = 0.35
@@ -1096,6 +1097,18 @@ struct ComponentCatalog: View {
                     }
                 }
 
+                // MARK: - Breakdown Bar
+                section("Breakdown Bar") {
+                    DSCard {
+                        VStack(alignment: .leading, spacing: DSSpacing.sm) {
+                            DSBreakdownBar(Self.catalogStorage, total: 128, selection: $breakdownPart, accessibilityLabel: "Storage")
+                            Text(breakdownPart ?? "Tap a part: it lifts and the rest dim.")
+                                .ds(.footnote, color: DSColors.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+
                 // MARK: - Skeleton
                 section("Skeleton") {
                     DSCard {
@@ -1262,6 +1275,14 @@ struct ComponentCatalog: View {
     }
 
     // MARK: - Helpers
+
+    /// A 128 GB phone's storage for the Breakdown Bar section.
+    private static let catalogStorage: [DSBreakdownSegment] = [
+        DSBreakdownSegment("Photos", value: 61.4),
+        DSBreakdownSegment("Apps", value: 38.2),
+        DSBreakdownSegment("Messages", value: 12.9),
+        DSBreakdownSegment("System", value: 9.6),
+    ]
 
     /// Twelve weeks of a made-up workout habit for the Heatmap section.
     private var catalogHeatmapValues: [Date: Double] {
