@@ -41,21 +41,26 @@ final class DSButtonUITests: XCTestCase {
         let larger = sizes(extraArguments: [
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
         ])
-        XCTAssertGreaterThan(larger.pay.height, regular.pay.height, "\"Pay\" didn't grow (\(regular.pay) → \(larger.pay)).")
+        // The medium button's 44 pt is a minimum: a larger title must push past it.
+        // (The large button's 52 pt can still hold a title at this size.)
+        XCTAssertGreaterThan(larger.save.height, regular.save.height, "\"Save for later\" didn't grow (\(regular.save) → \(larger.save)).")
+        XCTAssertGreaterThanOrEqual(larger.pay.height, regular.pay.height, "\"Pay\" shrank (\(regular.pay) → \(larger.pay)).")
         XCTAssertGreaterThan(larger.cancel.width, regular.cancel.width * 1.3, "The title didn't scale (\(regular.cancel) → \(larger.cancel)).")
     }
 
     /// Launches the stage and reads the size of the primary and the ghost button.
     @MainActor
-    private func sizes(extraArguments: [String]) -> (pay: CGSize, cancel: CGSize) {
+    private func sizes(extraArguments: [String]) -> (pay: CGSize, save: CGSize, cancel: CGSize) {
         let app = StageLauncher.launch("DSButton", extraArguments: extraArguments)
         StageLauncher.settle()
         StageLauncher.attachScreenshot(app, named: "DSButton · \(extraArguments.last ?? "default size")", to: self)
         let pay = app.element("Pay $24.00")
+        let save = app.element("Save for later")
         let cancel = app.element("Cancel order")
         XCTAssertTrue(pay.waitForExistence(timeout: 5), "No button named \"Pay $24.00\".")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "No button named \"Save for later\".")
         XCTAssertTrue(cancel.waitForExistence(timeout: 5), "No button named \"Cancel order\".")
-        return (pay.frame.size, cancel.frame.size)
+        return (pay.frame.size, save.frame.size, cancel.frame.size)
     }
 
     /// Waits until `element.isEnabled` matches.
