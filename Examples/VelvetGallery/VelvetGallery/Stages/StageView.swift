@@ -254,13 +254,29 @@ private struct HeroStage: View {
 
 // MARK: - Actions
 
+/// Recording stage. "Pay $24.00" counts a payment and starts loading; it stays
+/// loading (and ignores taps) until "Cancel order" stops it. The read-out under
+/// the buttons is "Payments", whose value is the count the UI test reads back.
 private struct ButtonStage: View {
+    @State private var isPaying = false
+    @State private var payments = 0
+
     var body: some View {
         VStack(spacing: DSSpacing.md) {
-            DSButton("Pay $24.00", variant: .primary, size: .large, isFullWidth: true) {}
+            DSButton("Pay $24.00", variant: .primary, size: .large, isFullWidth: true, isLoading: isPaying) {
+                payments += 1
+                isPaying = true
+            }
             DSButton("Save for later", variant: .secondary, isFullWidth: true) {}
             DSButton("Add a note", variant: .outline, isFullWidth: true) {}
-            DSButton("Cancel order", variant: .ghost) {}
+            DSButton("Cancel order", variant: .ghost) {
+                isPaying = false
+            }
+            Text(payments == 0 ? "No payments yet" : "Payments started: \(payments)")
+                .ds(.footnote, color: DSColors.textSecondary)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Payments")
+                .accessibilityValue("\(payments)")
         }
     }
 }
