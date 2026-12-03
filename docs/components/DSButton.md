@@ -43,11 +43,11 @@ struct ButtonDemo: View {
 |---|---|---|---|
 | `title` | `String` | required | Button text (unlabeled first argument). |
 | `variant` | `DSButtonVariant` | `.primary` | `.primary`, `.secondary`, `.outline`, `.ghost` or `.destructive`. |
-| `size` | `DSButtonSize` | `.medium` | `.small` (36pt pill), `.medium` (44pt), `.large` (52pt). |
+| `size` | `DSButtonSize` | `.medium` | `.small` (36pt pill), `.medium` (44pt), `.large` (52pt). Minimum heights: the button grows with larger text. |
 | `icon` | `String?` | `nil` | SF Symbol name shown beside the title. |
 | `iconPosition` | `IconPosition` | `.leading` | `.leading` or `.trailing`. |
 | `isFullWidth` | `Bool` | `false` | Stretch to the available width. |
-| `isLoading` | `Bool` | `false` | Shows a spinner, dims the button and disables taps. |
+| `isLoading` | `Bool` | `false` | Shows a spinner in place of the title (the button keeps its size), fades it slightly and ignores taps. |
 | `haptic` | `DSHapticStyle` | `.medium` | Haptic fired on tap. |
 | `action` | `() -> Void` | required | Called on tap (trailing closure). |
 
@@ -83,15 +83,17 @@ struct ButtonVariantsDemo: View {
 
 ## Behavior
 
-- Pressing scales the button down with the shared press spring and releases back on lift.
+- Pressing scales the button down with the shared press spring and releases back on lift. The press lives in a `ButtonStyle`, so a touch that turns into a scroll releases the button instead of leaving it pressed.
+- The whole shape takes the tap, a `.ghost` button's clear fill included.
 - A haptic fires on tap (`.medium` by default; pass `haptic:` to change it). Don't add another at the call site.
-- While `isLoading` is true the button shows a spinner, dims to 80% and ignores taps.
+- While `isLoading` is true a spinner replaces the title and icon, but they stay laid out underneath, so a button that isn't full width doesn't shrink to the spinner and jump back. It fades to 80% and ignores taps.
+- Under `.disabled(true)` it dims to 50% and ignores taps, like a stock button.
 
 ## Accessibility
 
-- VoiceOver reads the button as a standard SwiftUI `Button` whose label is `title`; the icon is decorative. While loading it is disabled and read as dimmed.
+- VoiceOver reads the button as a standard SwiftUI `Button` whose label is `title`; the icon is decorative. While loading it keeps the title, adds the value "Loading" ("Pay $24.00, Loading") and is read as dimmed.
 - Override the spoken label from outside with `.accessibilityLabel("Save your changes")`.
-- Label text doesn't scale with Dynamic Type yet: the control has a fixed height, so its label keeps a fixed size. Text elsewhere on your screen that uses `.ds(_:)` / `.dsTextStyle(_:)` does scale.
+- The title and icon scale with Dynamic Type. The size's height is a minimum, so at larger text sizes the button grows around its label, and a long title wraps, centered, instead of being clipped.
 
 ## See also
 
