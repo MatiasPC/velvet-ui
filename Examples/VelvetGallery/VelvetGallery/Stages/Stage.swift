@@ -43,6 +43,7 @@ enum Stage: String, CaseIterable, Identifiable {
     case DSRulerPicker
     case DSWaveform
     case DSBreakdownBar
+    case DSSignaturePad
     case OnboardingFlow, SettingsFlow, CheckoutFlow
 
     var id: String { rawValue }
@@ -73,6 +74,8 @@ enum Stage: String, CaseIterable, Identifiable {
             return false
         case .DSLikeButton:
             return false   // the beat belongs to the tap: record it by hand
+        case .DSSignaturePad:
+            return false   // signing is the demo
         default:
             return true
         }

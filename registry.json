@@ -711,6 +711,24 @@
       "stage": "DSWaveform"
     },
     {
+      "name": "DSSignaturePad",
+      "category": "inputs",
+      "summary": "Sign with a finger: ink that thickens when the pen slows, a signing line, a Clear button; a DSSignature binding with inkLength, undo, Codable drafts and a cropped transparent cgImage for upload.",
+      "symbols": [
+        "DSSignaturePad",
+        "DSSignature",
+        "DSSignatureStroke"
+      ],
+      "files": [
+        "Sources/VelvetUI/Components/DSSignaturePad.swift"
+      ],
+      "dependencies": [
+        "DSButton"
+      ],
+      "docs": "docs/components/DSSignaturePad.md",
+      "stage": "DSSignaturePad"
+    },
+    {
       "name": "DSLikeButton",
       "category": "inputs",
       "summary": "A like / favorite / bookmark toggle: the symbol swaps with a replace transition, pops, and radiates one filled halo; optional rolling count.",
