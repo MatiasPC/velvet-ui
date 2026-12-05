@@ -509,6 +509,18 @@ The scrubber of a voice message, podcast or recording: one bar per 6 pt (4 pt wi
 
 ---
 
+## DSSignaturePad  ✅
+
+`Components/DSSignaturePad.swift`.
+
+```swift
+DSSignaturePad(signature: Binding<DSSignature>, placeholder: String = "Sign here", color: Color? = nil, accessibilityLabel: String = "Signature")
+```
+
+A pad to sign with a finger (deliveries, rentals, consent and waiver forms). The pad is a `theme.subtleFill` wash with `dsWashEdge` at `DSRadius.surface`, at least 160 pt tall, with a signing line and an "×" and a placeholder that fades once ink starts. A `DragGesture(minimumDistance: 0)` feeds `DSSignaturePen`. Samples closer than 1 pt are dropped, points are clamped to the pad, and each width eases 30% toward a speed target (5 pt at rest, 1.5 pt at 1,200 pt/s). The stroke in progress stays in view state and joins the binding on lift or cancel. Strokes are drawn in a `Canvas` as quadratic curves from midpoint to midpoint (`DSSignatureLogic.segments(of:)`), one path per quarter-point width bucket, and a single point becomes a dot. `DSSignature` (public, `Equatable`/`Sendable`/`Codable`) exposes `strokes`, `isEmpty`, `inkLength`, `bounds`, `clear()`, `undo()` and `cgImage(color:scale:)` (an `ImageRenderer` crop of the ink plus 8 pt, transparent). A Clear `DSIconButton` springs in while there is ink, and cleared ink fades on `DSAnimation.fast`. Haptics: `.soft` when ink first touches an empty pad. Always left to right. Reduce Motion: no fade, no spring. VoiceOver: one element, "Empty" / "Signed", with a Clear action; on iOS `accessibilityDirectTouch(options: .requiresActivation)`.
+
+---
+
 ## DSSlider  ✅
 
 `Components/DSSlider.swift`. Continuous value control — the input Stepper/Rating/Toggle (all discrete) left uncovered.

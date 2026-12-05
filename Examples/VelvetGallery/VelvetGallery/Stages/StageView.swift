@@ -71,6 +71,7 @@ struct StageView: View {
         case .DSRulerPicker:       RulerPickerStage(autoplay: autoplay)
         case .DSWaveform:          WaveformStage(autoplay: autoplay)
         case .DSBreakdownBar:      BreakdownBarStage(autoplay: autoplay)
+        case .DSSignaturePad:      SignaturePadStage()
         case .OnboardingFlow:      OnboardingFlowStage()
         case .SettingsFlow:        SettingsFlowStage()
         case .CheckoutFlow:        CheckoutFlowStage()

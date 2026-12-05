@@ -92,6 +92,11 @@ struct ComponentCatalog: View {
     @State private var dialTemperature: Double = 21
     @State private var rulerHeight: Double = 172
     @State private var waveformProgress: Double = 0.35
+    @State private var catalogSignature = DSSignature()
+    private var catalogSignatureCaption: String {
+        let count: Int = catalogSignature.strokes.count
+        return count == 0 ? "Sign with a finger: slow down for thicker ink." : "\(count) strokes"
+    }
     /// A speech-like envelope for the Waveform section.
     private static let waveformSamples: [Double] = (0..<120).map { index -> Double in
         let t = Double(index)
@@ -830,6 +835,18 @@ struct ComponentCatalog: View {
                             Text(DSWaveformLogic.timeString(waveformProgress * 42))
                                 .ds(.numeric, color: DSColors.textSecondary)
                         }
+                    }
+                }
+
+                // MARK: - Signature Pad
+                section("Signature Pad") {
+                    DSCard {
+                        VStack(alignment: .leading, spacing: DSSpacing.sm) {
+                            DSSignaturePad(signature: $catalogSignature)
+                            Text(catalogSignatureCaption)
+                                .ds(.footnote, color: DSColors.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
 

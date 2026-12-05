@@ -15,6 +15,7 @@
 		98F7B37DDADC43475E69AB9B /* HeatmapScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F396A4BDC550A9F5A53CBA5 /* HeatmapScreen.swift */; };
 		2E5199EBEB29824625F998B6 /* RulerPickerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C77192A702C9E21A06293CF8 /* RulerPickerScreen.swift */; };
 		01EE2F41C7AECF1AA4CD0137 /* WaveformScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB1B84E9007648394D037BD2 /* WaveformScreen.swift */; };
+		C3E4823795F7E67028415605 /* SignaturePadScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38298AB07CC5A7EC73175CC7 /* SignaturePadScreen.swift */; };
 		FFAE763F670D6EA37E192553 /* BreakdownBarScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = DECF2454344725B9AC617ECE /* BreakdownBarScreen.swift */; };
 		71FB9AA3BAC64E3BF1D2A03C /* CountdownScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D43F47C3B2F0E8BCA2B90215 /* CountdownScreen.swift */; };
 		FBE74F178E269F1703CD2320 /* StoryProgressScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C582FBE25CFE52B7A591D272 /* StoryProgressScreen.swift */; };
@@ -93,6 +94,7 @@
 		2DFAA87F8B95E296E3641875 /* DSHeatmapUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E13A64F323F6247C04074E78 /* DSHeatmapUITests.swift */; };
 		D498AE1CB38A412C16917784 /* DSRulerPickerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FCBCC655E5839419D3360C /* DSRulerPickerUITests.swift */; };
 		9E4AB878D41630749C4E2C1E /* DSWaveformUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2727B225F81F5B7227F61D6 /* DSWaveformUITests.swift */; };
+		EB86C35A1AA770659D13CFAA /* DSSignaturePadUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F5E1C584CF4A2D89F8EDB89 /* DSSignaturePadUITests.swift */; };
 		8C85332390E50170E2986BF0 /* DSBreakdownBarUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 947309D1A32F76EB7A7A9D0A /* DSBreakdownBarUITests.swift */; };
 		26DC62AD3BCA457FAAD2E7E2 /* DSCountdownUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CD70BA264B69039D344199F /* DSCountdownUITests.swift */; };
 		EE9F4379649B0DF88EECF3C8 /* DSStoryProgressUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A2AD62D63D4EC94FE836D5 /* DSStoryProgressUITests.swift */; };
@@ -177,6 +179,7 @@
 		8F396A4BDC550A9F5A53CBA5 /* HeatmapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeatmapScreen.swift; sourceTree = "<group>"; };
 		C77192A702C9E21A06293CF8 /* RulerPickerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RulerPickerScreen.swift; sourceTree = "<group>"; };
 		EB1B84E9007648394D037BD2 /* WaveformScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformScreen.swift; sourceTree = "<group>"; };
+		38298AB07CC5A7EC73175CC7 /* SignaturePadScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignaturePadScreen.swift; sourceTree = "<group>"; };
 		DECF2454344725B9AC617ECE /* BreakdownBarScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BreakdownBarScreen.swift; sourceTree = "<group>"; };
 		D43F47C3B2F0E8BCA2B90215 /* CountdownScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownScreen.swift; sourceTree = "<group>"; };
 		C582FBE25CFE52B7A591D272 /* StoryProgressScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryProgressScreen.swift; sourceTree = "<group>"; };
@@ -213,6 +216,7 @@
 		E13A64F323F6247C04074E78 /* DSHeatmapUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSHeatmapUITests.swift; sourceTree = "<group>"; };
 		E5FCBCC655E5839419D3360C /* DSRulerPickerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSRulerPickerUITests.swift; sourceTree = "<group>"; };
 		C2727B225F81F5B7227F61D6 /* DSWaveformUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSWaveformUITests.swift; sourceTree = "<group>"; };
+		0F5E1C584CF4A2D89F8EDB89 /* DSSignaturePadUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSSignaturePadUITests.swift; sourceTree = "<group>"; };
 		947309D1A32F76EB7A7A9D0A /* DSBreakdownBarUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSBreakdownBarUITests.swift; sourceTree = "<group>"; };
 		3CD70BA264B69039D344199F /* DSCountdownUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSCountdownUITests.swift; sourceTree = "<group>"; };
 		04A2AD62D63D4EC94FE836D5 /* DSStoryProgressUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSStoryProgressUITests.swift; sourceTree = "<group>"; };
@@ -345,6 +349,7 @@
 				8F396A4BDC550A9F5A53CBA5 /* HeatmapScreen.swift */,
 				C77192A702C9E21A06293CF8 /* RulerPickerScreen.swift */,
 				EB1B84E9007648394D037BD2 /* WaveformScreen.swift */,
+				38298AB07CC5A7EC73175CC7 /* SignaturePadScreen.swift */,
 				DECF2454344725B9AC617ECE /* BreakdownBarScreen.swift */,
 				D43F47C3B2F0E8BCA2B90215 /* CountdownScreen.swift */,
 				C582FBE25CFE52B7A591D272 /* StoryProgressScreen.swift */,
@@ -421,6 +426,7 @@
 				E13A64F323F6247C04074E78 /* DSHeatmapUITests.swift */,
 				E5FCBCC655E5839419D3360C /* DSRulerPickerUITests.swift */,
 				C2727B225F81F5B7227F61D6 /* DSWaveformUITests.swift */,
+				0F5E1C584CF4A2D89F8EDB89 /* DSSignaturePadUITests.swift */,
 				947309D1A32F76EB7A7A9D0A /* DSBreakdownBarUITests.swift */,
 				3CD70BA264B69039D344199F /* DSCountdownUITests.swift */,
 				04A2AD62D63D4EC94FE836D5 /* DSStoryProgressUITests.swift */,
@@ -563,6 +569,7 @@
 				98F7B37DDADC43475E69AB9B /* HeatmapScreen.swift in Sources */,
 				2E5199EBEB29824625F998B6 /* RulerPickerScreen.swift in Sources */,
 				01EE2F41C7AECF1AA4CD0137 /* WaveformScreen.swift in Sources */,
+				C3E4823795F7E67028415605 /* SignaturePadScreen.swift in Sources */,
 				FFAE763F670D6EA37E192553 /* BreakdownBarScreen.swift in Sources */,
 				71FB9AA3BAC64E3BF1D2A03C /* CountdownScreen.swift in Sources */,
 				FBE74F178E269F1703CD2320 /* StoryProgressScreen.swift in Sources */,
@@ -626,6 +633,7 @@
 				2DFAA87F8B95E296E3641875 /* DSHeatmapUITests.swift in Sources */,
 				D498AE1CB38A412C16917784 /* DSRulerPickerUITests.swift in Sources */,
 				9E4AB878D41630749C4E2C1E /* DSWaveformUITests.swift in Sources */,
+				EB86C35A1AA770659D13CFAA /* DSSignaturePadUITests.swift in Sources */,
 				8C85332390E50170E2986BF0 /* DSBreakdownBarUITests.swift in Sources */,
 				26DC62AD3BCA457FAAD2E7E2 /* DSCountdownUITests.swift in Sources */,
 				EE9F4379649B0DF88EECF3C8 /* DSStoryProgressUITests.swift in Sources */,
