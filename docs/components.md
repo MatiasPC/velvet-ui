@@ -521,6 +521,18 @@ A pad to sign with a finger (deliveries, rentals, consent and waiver forms). The
 
 ---
 
+## DSCompareSlider  ✅
+
+`Components/DSCompareSlider.swift`.
+
+```swift
+DSCompareSlider(position: Binding<Double>, beforeLabel: String? = "Before", afterLabel: String? = "After", accessibilityLabel: String = "Comparison", @ViewBuilder before: () -> Before, @ViewBuilder after: () -> After)
+```
+
+Two versions of the same view split by a handle: `after` fills the slider, `before` sits on top masked to a leading rectangle `position` wide, so both keep their own layout and only the cut moves. Clipped to `DSRadius.surface`. The handle is a 2 pt `textOnPrimary` line and a 40 pt knob with accent arrows, on `dsShadow`; the knob lifts 12% on `springSnappy` while held. `onTapGesture(coordinateSpace:)` springs the handle to a tap; a `simultaneousGesture` `DragGesture(minimumDistance: DSSpacing.xs)` follows the finger (`DSAnimation.interactive`) once the first movement is judged sideways, and leaves a vertical drag to the scroll view. Glass side labels (`.glassThin`, `.ds(.caption1)`) fade out as their side narrows from 24% to 12%. Haptics: `.selection` on catch and on reaching or crossing the middle, `.rigid` on arriving at an end. Geometry is always left to right; the content keeps its own layout direction. The rules are internal and unit-tested: `DSCompareSliderLogic` (`clamped`, `position(atX:width:)`, `isHorizontal`, `share(of:at:)`, `labelOpacity(_:at:)`, `crossesMiddle(from:to:)`, `accessibilityValue(position:beforeLabel:afterLabel:)`, `adjusted(_:direction:)`) and `DSCompareSliderFeedback`. Reduce Motion: no springs, no lift. VoiceOver: one adjustable element, "Before 60 percent, After 40 percent", a tenth per swipe.
+
+---
+
 ## DSSlider  ✅
 
 `Components/DSSlider.swift`. Continuous value control — the input Stepper/Rating/Toggle (all discrete) left uncovered.
