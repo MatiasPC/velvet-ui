@@ -72,6 +72,7 @@ struct StageView: View {
         case .DSWaveform:          WaveformStage(autoplay: autoplay)
         case .DSBreakdownBar:      BreakdownBarStage(autoplay: autoplay)
         case .DSSignaturePad:      SignaturePadStage()
+        case .DSCompareSlider:     CompareSliderStage(autoplay: autoplay)
         case .OnboardingFlow:      OnboardingFlowStage()
         case .SettingsFlow:        SettingsFlowStage()
         case .CheckoutFlow:        CheckoutFlowStage()

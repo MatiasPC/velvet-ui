@@ -729,6 +729,20 @@
       "stage": "DSSignaturePad"
     },
     {
+      "name": "DSCompareSlider",
+      "category": "inputs",
+      "summary": "Before and after, split by a handle you drag: a filter, an edit, a renovation or a redesign. Tap to jump, drag sideways (a vertical drag still scrolls), glass side labels that fade, ticks at the middle and the ends.",
+      "symbols": [
+        "DSCompareSlider"
+      ],
+      "files": [
+        "Sources/VelvetUI/Components/DSCompareSlider.swift"
+      ],
+      "dependencies": [],
+      "docs": "docs/components/DSCompareSlider.md",
+      "stage": "DSCompareSlider"
+    },
+    {
       "name": "DSLikeButton",
       "category": "inputs",
       "summary": "A like / favorite / bookmark toggle: the symbol swaps with a replace transition, pops, and radiates one filled halo; optional rolling count.",

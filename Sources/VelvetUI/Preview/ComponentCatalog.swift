@@ -93,6 +93,7 @@ struct ComponentCatalog: View {
     @State private var rulerHeight: Double = 172
     @State private var waveformProgress: Double = 0.35
     @State private var catalogSignature = DSSignature()
+    @State private var compareSplit: Double = 0.5
     private var catalogSignatureCaption: String {
         let count: Int = catalogSignature.strokes.count
         return count == 0 ? "Sign with a finger: slow down for thicker ink." : "\(count) strokes"
@@ -848,6 +849,20 @@ struct ComponentCatalog: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                }
+
+                // MARK: - Compare Slider
+                section("Compare Slider") {
+                    DSCompareSlider(position: $compareSplit, accessibilityLabel: "Theme comparison") {
+                        DSColors.textTertiary
+                    } after: {
+                        LinearGradient(
+                            colors: [DSColors.primary, DSColors.secondary],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    }
+                    .frame(height: DSSpacing.massive * 2)
                 }
 
                 // MARK: - Stepper
