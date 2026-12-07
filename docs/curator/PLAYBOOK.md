@@ -6,12 +6,12 @@ The procedure the autonomous curator follows on every run. The scheduled task's 
 
 ## Mission
 
-Make Velvet UI a little better every day without anyone babysitting it. One run produces **at most one PR**, and that PR merges itself only when every check is green. Doing nothing is a correct outcome when nothing clears the bar.
+Make Velvet UI a little better every week without anyone babysitting it. The curator runs **twice a week** and works in **batches**: one run produces **at most one PR** holding **up to three commits** (one change per commit), and that PR merges itself only when every check is green. Batching on purpose: a steady one-merge-a-day rhythm reads as a bot, a few related commits on a couple of days a week reads like a person. Doing nothing is a correct outcome when nothing clears the bar.
 
 ## How a PR gets into `main`
 
 ```
-curator run ─▶ PR (label: curator, auto-merge on) ─▶ CI  ─┬─ green ─▶ squash-merged by GitHub
+curator run ─▶ PR (label: curator, auto-merge on) ─▶ CI  ─┬─ green ─▶ rebase-merged by GitHub
                                                           └─ red   ─▶ curator fixes it (this run or the next)
                                                                        3 failed attempts ─▶ closed, logged
 ```
@@ -35,7 +35,7 @@ Green checks prove correctness, not taste. The motion still has to feel right, s
   bash scripts/pr-policy.sh origin/main --curator   # run the policy gate locally before pushing
   ```
   If the download is refused, hand-edit `llms.txt` / `llms-full.txt` to match the generator in `scripts/velvet.swift` (`LLMs.index()` / `LLMs.full()`) exactly. CI's `llms --check` will tell you if it drifted.
-- GitHub: use the REST API (`gh api repos/MatiasPC/velvet-ui/...`). GraphQL is unavailable. To turn on auto-merge in a Claude Code session use `PUT /repos/MatiasPC/velvet-ui/pulls/{n}/ccr/auto_merge` (squash); elsewhere `gh pr merge {n} --auto --squash`.
+- GitHub: use the REST API (`gh api repos/MatiasPC/velvet-ui/...`). GraphQL is unavailable. To turn on auto-merge in a Claude Code session use `PUT /repos/MatiasPC/velvet-ui/pulls/{n}/ccr/auto_merge` with merge method **rebase**; elsewhere `gh pr merge {n} --auto --rebase`. Never squash: rebase keeps each commit of the batch as its own commit on `main`.
 - Use whatever branch name the session lets you push (often `claude/…`). The **`curator` label** is what marks a curator PR, not the branch name.
 
 ## The run
@@ -64,14 +64,16 @@ Build the "already done or already refused" list from:
 - **every** PR title, open and closed (`GET /pulls?state=all&per_page=100`, paginate). A PR closed without merging means the maintainer said no: never re-propose that idea under a new name (a "DSStatusMark" is a "DSSuccessCheck"),
 - the **Curator ledger** issue (label `curator-ledger`): every past run's candidates and verdicts, plus the maintainer's replies.
 
-### 3. Choose today's work
+### 3. Choose this run's batch
 
-In this order, take the first that applies:
+A batch is **1 to 3 changes**, each its own commit, in this priority order (fill the batch top-down; a lower item only joins if the higher ones are handled or empty):
 
 1. **Maintainer requests**: open issues labeled `curator-idea` or `component-request`. Oldest first.
 2. **Bugs**: open issues labeled `bug` that touch library code.
 3. **Improve something that exists**, if the last two ledger entries were new components: a missing test for real logic, an accessibility gap (VoiceOver value/traits, Reduce Motion, Reduce Transparency, 44 pt targets), a Swift 6 warning, a doc snippet that doesn't match the API. Commit as `improve:` / `fix:` / `test:`.
 4. **A new component or modifier** from research.
+
+Batch rules: **at most one new component per batch** (the Policy check enforces it); the other slots are `improve:` / `fix:` / `test:` / `docs:` commits, ideally on the component you're adding or its neighbours. Every commit must stand on its own (builds, its own tests, its own CHANGELOG line), because each one lands on `main` separately. Never pad a batch: one good commit beats three thin ones, and an empty run is still fine.
 
 **Research sources** for (4): Apple sample code and WWDC sessions (iOS 18 APIs), Swift with Majid, SwiftUI Lab, Sarunw, Holy Swift, Kavsoft, Point-Free, Swift by Sundell, trending SwiftUI repos on GitHub, the SwiftUI community on X. Prefer iOS 18 APIs: `PhaseAnimator`, `KeyframeAnimator`, `symbolEffect`, `scrollTransition`, `visualEffect`, `onScrollGeometryChange`, `MeshGradient`, `TextRenderer`, custom `Layout`, `matchedTransitionSource`. Write an original implementation; credit the technique, don't port code.
 
@@ -109,7 +111,7 @@ For a new component, the full file set (CI and Policy enforce most of it):
 ### 5. Open the PR and see it through
 
 - Commit subject per convention: `add: DS<Name> — <one line>`, `improve: …`, `fix: …`, `test: …`.
-- Open the PR with the repo template, add the label **`curator`**, then enable **auto-merge (squash)**.
+- Open the PR with the repo template, add the label **`curator`**, then enable **auto-merge (rebase)**. Keep the batch's commits separate: don't squash them locally, and put fixes for CI failures in a commit with a `fix:` subject rather than rewriting history.
 - Body: what and why (the UX problem), the scorecard, source links (attribution), public API + usage, what the tests cover, and a short **"What CI can't see"** list for the maintainer: motion feel, haptic timing on device, light/dark in the Gallery stage.
 - **Watch CI in this run**: poll the PR's check runs every few minutes for up to ~30 minutes. If something fails, fix it now (counts toward the three attempts). If it's still pending when you have to stop, the next run's housekeeping picks it up.
 
@@ -132,5 +134,5 @@ The suggestion line is how the curator improves its own process: the maintainer 
 - Never edit `.github/`, `scripts/pr-policy.sh`, `docs/curator/`, `Package.swift`, `LICENSE`.
 - Never remove or rename public API, never change an existing parameter's label or position.
 - Never weaken a test to get green.
-- At most one PR and one component per run; never more than one curator PR open.
+- At most one PR, three commits and one new component per run; never more than one curator PR open.
 - Only close or delete branches of curator PRs.
