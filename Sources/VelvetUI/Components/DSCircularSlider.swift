@@ -131,6 +131,19 @@ struct DSCircularSliderTracker: Equatable {
     }
 
     private(set) var phase: Phase = .idle
+    /// Where the drag being followed started.
+    private(set) var start: CGPoint?
+
+    /// Notes where the drag delivering the next touch started. A start other
+    /// than the one being followed is a new drag whose predecessor's end never
+    /// arrived (the system cancelled it, or the lift and the next touch landed
+    /// in one update), so the stale fraction is dropped instead of being read
+    /// as a jump across the gap.
+    mutating func begin(at start: CGPoint) {
+        guard start != self.start else { return }
+        phase = .idle
+        self.start = start
+    }
 
     /// Feeds one touch location. Returns the fraction along the arc to move to,
     /// or `nil` to leave the value where it is.
@@ -159,6 +172,7 @@ struct DSCircularSliderTracker: Equatable {
     /// The finger lifted (or the system cancelled the touch).
     mutating func end() {
         phase = .idle
+        start = nil
     }
 }
 
@@ -372,6 +386,7 @@ public struct DSCircularSlider<Content: View>: View {
             .updating($isDragging) { _, state, _ in state = true }
             .onChanged { gesture in
                 guard isEnabled else { return }
+                tracker.begin(at: gesture.startLocation)
                 let starting = tracker.phase == .idle
                 guard let fraction = tracker.move(to: gesture.location, center: center, radius: radius) else {
                     return

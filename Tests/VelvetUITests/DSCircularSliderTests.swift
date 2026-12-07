@@ -189,6 +189,37 @@ final class DSCircularSliderTests: XCTestCase {
         XCTAssertEqual(tracker.move(to: point(30, 150), center: center, radius: radius) ?? -1, 255.0 / 270, accuracy: 1e-6)
     }
 
+    func testANewDragAfterAMissedEndStartsFresh() {
+        var tracker = DSCircularSliderTracker()
+        // A drag from the top round to 9 o'clock whose end never arrives.
+        tracker.begin(at: point(270, 86))
+        _ = tracker.move(to: point(270, 86), center: center, radius: radius)
+        XCTAssertEqual(tracker.move(to: point(180, 120), center: center, radius: radius) ?? -1, 1.0 / 6, accuracy: 1e-6)
+
+        // The next drag starts at 3 o'clock, more than half the arc away.
+        tracker.begin(at: point(0, 86))
+        XCTAssertEqual(tracker.phase, .idle, "A new start point drops the stale drag.")
+        XCTAssertEqual(tracker.move(to: point(0, 86), center: center, radius: radius) ?? -1, 225.0 / 270, accuracy: 1e-6,
+                       "Read as a fresh grab, not a jump across the gap to the minimum.")
+        XCTAssertEqual(tracker.move(to: point(70, 120), center: center, radius: radius), 1,
+                       "Into the gap it holds at the maximum it came from.")
+    }
+
+    func testTheSameDragKeepsItsState() {
+        var tracker = DSCircularSliderTracker()
+        let start = point(0, 86)
+        tracker.begin(at: start)
+        _ = tracker.move(to: start, center: center, radius: radius)
+        _ = tracker.move(to: point(70, 120), center: center, radius: radius)
+        tracker.begin(at: start)
+        XCTAssertEqual(tracked(tracker), 1, "Every touch of one drag shares its start, so the state holds.")
+        XCTAssertEqual(tracker.move(to: point(150, 120), center: center, radius: radius), 1,
+                       "Still never jumps across the gap.")
+        tracker.end()
+        XCTAssertNil(tracker.start)
+        XCTAssertEqual(tracker.phase, .idle)
+    }
+
     func testAnUnmeasuredDialIgnoresTouches() {
         var tracker = DSCircularSliderTracker()
         XCTAssertNil(tracker.move(to: point(270, 86), center: center, radius: 0))

@@ -67,6 +67,7 @@ All notable changes to Velvet UI. Format follows [Keep a Changelog](https://keep
 - `DSGradientTheme` → `DSThemeStyle`; `DSTheme.gradient` → `DSTheme.style`; `DSResolvedTheme.gradient` → `DSResolvedTheme.style`; `DSTheme(gradient:)` → `DSTheme(style:)`.
 
 ### Fixed
+- `DSCircularSlider`: a drag whose end never reached the dial (a touch the system cancelled, or a lift and the next touch landing in one update) left its last position behind, so the next drag that started more than half the arc away was read as a jump across the gap and snapped to the far end. The tracker now notes where each drag started and treats a new start point as a fresh grab. Pinned by `DSCircularSliderTests`; this is what made `DSCircularSliderUITests` fail on `main`.
 - `DSSlideToConfirm` knob renders as a true circle at rest again. The `Capsule()` mask that drives the `.morphAndVanish` collapse was sized to the track, so its straight edges sat exactly on the idle knob's top and bottom and its antialiased edge shaved ~1pt off each (the knob measured 168×166 instead of 168×168 at @3×, and its shadow was cropped). The mask is now held clear of the knob until the collapse begins, then both axes ride the same spring so the morph still lands on a capsule exactly `trackHeight` square.
 
 
