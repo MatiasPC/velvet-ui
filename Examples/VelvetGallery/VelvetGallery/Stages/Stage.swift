@@ -15,7 +15,7 @@ enum Stage: String, CaseIterable, Identifiable {
     case DSTabBar, DSCarousel, DSSheet, DSNumberTicker, Charts, DSSkeleton
     case DSAvatarGroup
     case DSTimeline
-    case DSSuccessCheck, DSConfetti
+    case DSSuccessCheck, DSConfetti, DSSurge
     case DSRadioGroup
     case DSCheckbox
     case DSAudioBars

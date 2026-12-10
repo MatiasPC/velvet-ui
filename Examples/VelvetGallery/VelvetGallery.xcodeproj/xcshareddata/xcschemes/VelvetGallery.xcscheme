@@ -44,13 +44,15 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "9D05F0C3EB9467379C341B92"
+               BlueprintIdentifier = "765DBCB9C34498D41B0CB050"
                BuildableName = "GalleryUITests.xctest"
                BlueprintName = "GalleryUITests"
                ReferencedContainer = "container:VelvetGallery.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
+      <CommandLineArguments>
+      </CommandLineArguments>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"

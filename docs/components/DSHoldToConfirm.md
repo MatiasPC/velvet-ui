@@ -55,6 +55,7 @@ struct HoldToConfirmDemo: View {
 | `duration` | `Double` | `1.2` | Seconds the finger must stay down. Anything under 0.2 is raised to 0.2. |
 | `accent` | `Color?` | `nil` | Ring and fill color. Defaults to the theme accent; pass a status color for a destructive hold. |
 | `isFullWidth` | `Bool` | `true` | Stretch to the available width. |
+| `surge` | `DSSurgeCurve?` | `nil` | Beta. Charge with a [surge](DSSurge.md): a deep haptic hum and light that follow the hold, and a pop when the ring closes. `duration` still sets the pace. |
 | `onConfirm` | `() async throws -> Void` | required | Runs once the ring closes. Throwing counts as a refusal. |
 
 `onConfirm` works exactly as it does on [DSSlideToConfirm](DSSlideToConfirm.md): a plain synchronous closure also compiles, the control spins for at least half a second while it runs, and the closure carries the latency and the outcome.
@@ -86,6 +87,7 @@ Pick a hold when the risk is sustained intent (power off, hold-to-record) or whe
 - `onConfirm` throws: an error haptic, a short beat, then the ring clears and the control is ready for another try. It never words the failure; telling the user why is your job.
 - Release early: a light haptic and the ring springs back. `onConfirm` is not called.
 - There is no reset API. Re-mount with `.id(attempt)` to run it again.
+- With `surge:`, the detents give way to one deep continuous hum that deepens as the ring charges, light gathers around the pill, and closing the ring pops. Letting go early sinks the hum, the light and the ring back together (no release tap). Backgrounding mid-hold lets go. Haptics need a physical iPhone.
 - `.disabled(true)` dims it to 50% and ignores touches.
 - Reduce Motion: the ring still charges, since it is the progress feedback itself, but the spring-back and the fill land with a plain fast ease instead of a bounce.
 - Reduce Transparency: the glass pill becomes a solid elevated background.

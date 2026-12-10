@@ -558,6 +558,26 @@
       "stage": "DSConfetti"
     },
     {
+      "name": "DSSurge",
+      "category": "motion",
+      "summary": "A deep Core Haptics swell and a field of light on one curve, played on a trigger change: premium onboarding feedback (beta).",
+      "symbols": [
+        "dsSurge",
+        "DSSurgeCurve"
+      ],
+      "files": [
+        "Sources/VelvetUI/Animation/DSSurge.swift",
+        "Sources/VelvetUI/Motion/DSSurgeCurve.swift",
+        "Sources/VelvetUI/Motion/DSSurgeHapticPlan.swift",
+        "Sources/VelvetUI/Motion/DSSurgeHoldModel.swift",
+        "Sources/VelvetUI/Motion/DSSurgeField.swift",
+        "Sources/VelvetUI/Haptics/DSCoreHaptics.swift"
+      ],
+      "dependencies": [],
+      "docs": "docs/components/DSSurge.md",
+      "stage": "DSSurge"
+    },
+    {
       "name": "DSScrollReveal",
       "category": "motion",
       "summary": "A scroll-coupled reveal: rows and carousel cards recede as they cross the edge of the scroll view, reversibly.",
@@ -623,14 +643,16 @@
     {
       "name": "DSHoldToConfirm",
       "category": "actions",
-      "summary": "Press-and-hold confirmation: a ring charges while you hold, with the same async result as slide-to-confirm.",
+      "summary": "Press-and-hold confirmation: a ring charges while you hold, with the same async result as slide-to-confirm; optional surge (deep haptic hum + light).",
       "symbols": [
         "DSHoldToConfirm"
       ],
       "files": [
         "Sources/VelvetUI/Components/DSHoldToConfirm.swift"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "DSSurge"
+      ],
       "docs": "docs/components/DSHoldToConfirm.md",
       "stage": "DSHoldToConfirm"
     },
