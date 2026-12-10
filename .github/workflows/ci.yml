@@ -17,6 +17,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the scope step diffs against the merge base
+      - name: Scope
+        # Decides how much of the heavy CI this change needs (see scripts/ci-scope.py).
+        id: scope
+        run: python3 scripts/ci-scope.py --base "origin/${{ github.base_ref }}" --event "${{ github.event_name }}" --github-output "$GITHUB_OUTPUT"
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
@@ -27,7 +33,20 @@ jobs:
       - name: Test
         run: swift test
       - name: Registry (each component compiles on its own, Swift 5 and 6)
-        run: swift scripts/velvet.swift verify
+        # Scoped to the entries the PR touched (and their dependents); `--only core`
+        # still runs the registry's structural checks when none were.
+        run: |
+          if [ "${{ steps.scope.outputs.full }}" = "true" ]; then
+            swift scripts/velvet.swift verify
+          elif [ -z "${{ steps.scope.outputs.verify_entries }}" ]; then
+            swift scripts/velvet.swift verify --only core
+          else
+            status=0
+            for e in ${{ steps.scope.outputs.verify_entries }}; do
+              swift scripts/velvet.swift verify --only "$e" || status=1
+            done
+            exit $status
+          fi
       - name: llms.txt and llms-full.txt are up to date
         run: swift scripts/velvet.swift llms --check
 
@@ -82,6 +101,12 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the scope step diffs against the merge base
+      - name: Scope
+        # Decides how much of the heavy CI this change needs (see scripts/ci-scope.py).
+        id: scope
+        run: python3 scripts/ci-scope.py --base "origin/${{ github.base_ref }}" --event "${{ github.event_name }}" --github-output "$GITHUB_OUTPUT"
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
@@ -102,9 +127,14 @@ jobs:
           ')
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
           xcrun simctl boot "$udid" || true
-      - name: Run the Gallery UI tests
+      - name: No Gallery stages touched
+        # Not skipped at the job level: this job is a required check.
+        if: steps.scope.outputs.run_ui != 'true'
+        run: echo "No Gallery stages touched"
+      - name: Run the Gallery UI tests (everything)
         # Every stage launches in light and dark (StageSmokeTests), plus one
         # interaction test per component under GalleryUITests/Components.
+        if: steps.scope.outputs.run_ui == 'true' && steps.scope.outputs.full == 'true'
         run: |
           set -o pipefail
           xcodebuild test \
@@ -114,6 +144,18 @@ jobs:
             -derivedDataPath .build/xcode-gallery-ui \
             -resultBundlePath .build/GalleryUITests.xcresult \
             CODE_SIGNING_ALLOWED=NO
+      - name: Run the Gallery UI tests (touched stages only)
+        if: steps.scope.outputs.run_ui == 'true' && steps.scope.outputs.full != 'true'
+        run: |
+          set -o pipefail
+          TEST_RUNNER_VELVET_STAGES="${{ steps.scope.outputs.stages }}" xcodebuild test \
+            -project Examples/VelvetGallery/VelvetGallery.xcodeproj \
+            -scheme VelvetGallery \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath .build/xcode-gallery-ui \
+            -resultBundlePath .build/GalleryUITests.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            ${{ steps.scope.outputs.ui_only_testing }}
       - name: Export screenshots
         if: always()
         run: |
