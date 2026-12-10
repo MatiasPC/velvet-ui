@@ -106,6 +106,8 @@ struct ComponentCatalog: View {
     }
     @State private var catalogReaction: String? = "❤️"
     @State private var catalogIndexJump: String?
+    @State private var surgePlays = [0, 0, 0]
+    @State private var holdSurgeAttempt = 0
 
     var body: some View {
         NavigationStack {
@@ -777,12 +779,34 @@ struct ComponentCatalog: View {
                             accent: DSColors.error
                         ) { }
                         .id(holdDeleteAttempt)
+                        DSHoldToConfirm("Hold to begin", icon: "sparkles", confirmedLabel: "Let's go", surge: .charge) { }
+                            .id(holdSurgeAttempt)
 
                         DSButton("Reset holds", variant: .ghost, size: .small) {
                             holdAttempt += 1
                             holdDeleteAttempt += 1
+                            holdSurgeAttempt += 1
                         }
                     }
+                }
+
+                // MARK: - Surge
+                section("Surge") {
+                    HStack(spacing: 0) {
+                        ForEach(Array(DSSurgeCurve.presets.enumerated()), id: \.offset) { index, preset in
+                            // The orb is the button — no label under it to compete.
+                            Button { surgePlays[index] += 1 } label: {
+                                Circle()
+                                    .fill(theme.style.accent)
+                                    .frame(width: DSSpacing.huge, height: DSSpacing.huge)
+                                    .dsSurge(preset.curve, trigger: surgePlays[index])
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(preset.name)
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .padding(.vertical, DSSpacing.xxl)
                 }
 
                 // MARK: - Thinking Indicator

@@ -417,7 +417,7 @@ Under Reduce Motion the knob and trail still move, but the per-letter label stag
 `Components/DSHoldToConfirm.swift`. Press-and-hold confirmation, the companion to `DSSlideToConfirm`: a slide gates an action behind a deliberate *gesture*, a hold behind deliberate *time*. It shares the slide's vocabulary on purpose.
 
 ```swift
-DSHoldToConfirm(_ label: String, icon: String? = nil, confirmedLabel: String = "Confirmed", duration: Double = 1.2, accent: Color? = nil, isFullWidth: Bool = true, onConfirm: @escaping () async throws -> Void)
+DSHoldToConfirm(_ label: String, icon: String? = nil, confirmedLabel: String = "Confirmed", duration: Double = 1.2, accent: Color? = nil, isFullWidth: Bool = true, surge: DSSurgeCurve? = nil, onConfirm: @escaping () async throws -> Void)
 ```
 
 A glass pill (`glassThin`, `DSRadius.chip`). While a finger is down a ring in `accent ?? theme.accent` charges around it over `duration`, a `trim` of the pill's capsule, so at rest it draws nothing (no border). When it closes the pill fills with the accent, a spinner shows while `onConfirm` runs (500ms floor, applied after the closure returns, as in the slide), then `.success`, a check and `confirmedLabel`. A throw is a refusal: `.error`, a 220ms beat, and the control re-opens. No reset API; re-mount with `.id`. Lifting early cancels: `.light` and the ring springs back, `onConfirm` never runs.
@@ -425,6 +425,8 @@ A glass pill (`glassThin`, `DSRadius.chip`). While a finger is down a ring in `a
 The charge clock is a cancellable `Task` (`chargeSchedule`: six equal steps summing to `duration`), not the ring animation, so a lift can never leak a confirm. The action itself runs in a separate task so a disappearing view cancels the hold but never a payment already in flight. A `.soft` detent fires on touch-down and at each step, ramped 0.2 to 0.6 like the slide's; the press dips with `DSPress.scale`. All labels are stacked in a `ZStack` so the pill doesn't resize between states. Filled label color follows the accent roles: `onAccent` on the theme accent, `textOnPrimary` on a status color. The ring is essential feedback, so Reduce Motion keeps it and only swaps the bounces for `DSAnimation.fast`. VoiceOver gets the slide's hint and value words and a plain activation (`accessibilityAction`) that confirms without holding. `.disabled(true)` dims to 0.5.
 
 Pick a slide when the risk is an accidental touch (a payment, a destructive button a thumb could brush); pick a hold when the risk is sustained intent (power off, hold-to-record) or when one hand is all the user has.
+
+`surge:` (beta) turns the charge into a [surge](#dssurge--beta): the six detents give way to one deep Core Haptics hum whose intensity follows the curve as the ring fills, light gathers around the pill, closing the ring pops, and an early release sinks hum, light and ring back together on the `springGentle` constants (no `.light` tap — the falling hum is the feedback). The surge driver then owns the charge: ring, completion and haptic read its one progress value instead of the `Task` schedule; backgrounding mid-hold releases. Everything after the ring closes (spinner, refusal, retry) is unchanged, and a refusal eases the ring back to empty.
 
 ---
 
@@ -894,6 +896,20 @@ One bar split into parts by share: storage, a budget, macros, a poll, a week's h
 ```
 
 Pure `Canvas` in a `TimelineView` that pauses when the last burst ends. Closed-form physics (gravity + exponential drag, spin, flutter) from a seeded SplitMix64, so it's testable; count clamped to 150. Colors: the accent, the theme ink, a lighter tint of each and the ink again for weight (for contrast on every page tone). Draws inside the view it's attached to, so attach it to a container that covers the area. Removed under Reduce Motion; no haptic by default because the triggering action usually has one.
+
+---
+
+## dsSurge  🧪 beta
+
+`Animation/DSSurge.swift`, `Motion/DSSurge*.swift`, `Haptics/DSCoreHaptics.swift`. A deep haptic swell and a field of light on one curve.
+
+```swift
+.dsSurge(_ curve: DSSurgeCurve = .rise, trigger: some Equatable, tint: Color? = nil)
+DSSurgeCurve(keyframes: [DSSurgeCurve.Keyframe], duration: TimeInterval, sharpness: Double = 0.1, popAt: Double? = nil)
+// .rise (0→1 + pop, 2.4s) · .fall (1→0, 1.6s) · .charge (hum → swell + pop, 3.0s)
+```
+
+Keyframes of progress → intensity become `hapticIntensityControl` points one for one over a single `.hapticContinuous` event (sharpness `0.05...0.2`: deep, not buzzy), and the light samples the same keyframes with the same linear interpolation from the same start instant — so the two agree by construction (`DSSurgeTests` checks 1001 instants per preset). Presets are 16 keyframes baked from easing functions. The pop is a separate transient so the curve can't soften it; a radial burst fires with it. Intensity sets mote rate, speed and size, halo strength and a ≤4% content swell. Motes follow the host's outline as a capsule (arc-length parameterised), gathering inward while the curve builds and drifting out while it falls. One package-wide `CHHapticEngine` (`DSCoreHaptics`, internal): lazy, never recreated, restarts after `stoppedHandler`, rebuilds players after `resetHandler`. Reduce Motion: haptic at 60% duration, halo fade only. Reduce Transparency: no motes. Inactive scene: nothing drawn; idle: no timeline.
 
 ---
 

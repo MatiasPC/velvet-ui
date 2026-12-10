@@ -92,6 +92,7 @@ struct ComponentListView: View {
                 row("Skeleton", "Placeholders that match the layout") { SkeletonScreen() }
                 row("Success Check", "Ring, check and a pop on the beat") { SuccessCheckScreen() }
                 row("Confetti", "A themed burst on any trigger") { ConfettiScreen() }
+                row("Surge", "Deep haptics and light, on one curve") { SurgeScreen() }
                 row("Thinking Indicator", "Ambient processing") { ThinkingIndicatorScreen() }
                 row("Audio Bars", "An equaliser for live audio") { AudioBarsScreen() }
                 row("Marquee", "Overflowing content scrolls in a loop") { MarqueeScreen() }

@@ -24,6 +24,14 @@ import SwiftUI
 // The ring is a progress indicator, not a border: at rest it is `trim` zero, so
 // nothing is drawn (Velvet draws no borders). It only exists while the hold is
 // charging, the same way `DSCircularProgress` strokes a ring that isn't an edge.
+//
+// `surge:` turns the hold into a surge (see `dsSurge`): the detent ticks give
+// way to one deep Core Haptics hum whose intensity follows the curve as the
+// ring charges, light gathers around the pill, closing the ring pops, and
+// letting go early sinks the hum, the light and the ring back together. The
+// surge's driver then owns the charge — ring, completion and haptic all read
+// its one progress value — and everything after (spinner, refusal, retry)
+// is unchanged.
 
 // MARK: - Metrics
 
@@ -102,6 +110,7 @@ public struct DSHoldToConfirm: View {
     private let duration: Double
     private let accent: Color?
     private let isFullWidth: Bool
+    private let surge: DSSurgeCurve?
     private let onConfirm: () async throws -> Void
 
     // MARK: State
@@ -116,10 +125,13 @@ public struct DSHoldToConfirm: View {
     /// the hold: once the ring closes the action runs in its own task, which a
     /// disappearing view must not cancel half way through a payment.
     @State private var holdTask: Task<Void, Never>?
+    /// The charge when `surge` is set: progress, haptic and light in one place.
+    @State private var driver = DSSurgeDriver()
 
     @DSThemed private var theme
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     // MARK: Init
 
@@ -132,6 +144,10 @@ public struct DSHoldToConfirm: View {
     ///   - accent: Fill and ring color. Defaults to `theme.accent`; pass a status
     ///     color (e.g. `error`) for a destructive hold.
     ///   - isFullWidth: Stretch to the available width. Defaults to `true`.
+    ///   - surge: A `DSSurgeCurve` to charge with — a deep haptic hum and light
+    ///     that follow the hold, and a pop when it completes. Only the curve's
+    ///     shape, sharpness and pop are used; `duration` sets the pace.
+    ///     Defaults to `nil`: the classic detent ticks.
     ///   - onConfirm: The action. The control spins while this runs and treats a
     ///     thrown error as a refusal — it re-opens for a retry. Declared
     ///     `async throws` so a synchronous closure still type-checks.
@@ -142,6 +158,7 @@ public struct DSHoldToConfirm: View {
         duration: Double = 1.2,
         accent: Color? = nil,
         isFullWidth: Bool = true,
+        surge: DSSurgeCurve? = nil,
         onConfirm: @escaping () async throws -> Void
     ) {
         self.label = label
@@ -150,6 +167,7 @@ public struct DSHoldToConfirm: View {
         self.duration = duration
         self.accent = accent
         self.isFullWidth = isFullWidth
+        self.surge = surge
         self.onConfirm = onConfirm
     }
 
@@ -170,12 +188,32 @@ public struct DSHoldToConfirm: View {
                     .opacity(isFilled ? 1 : 0)
             }
             .dsSurface(.glassThin, radius: DSRadius.chip)
+            .background {
+                // Behind the glass and outside its clip, so the halo glows
+                // through the pill and the motes have room around it.
+                if surge != nil {
+                    DSSurgeLayer(driver: driver, tint: accent, onEvent: surgeEvent)
+                        .padding(-DSSurgeLayer.margin)
+                }
+            }
             .overlay { ring(color: resolvedAccent) }
             .scaleEffect(phase == .holding ? DSPress.scale : 1)
             .opacity(isEnabled ? 1 : Metrics.disabledOpacity)
             .contentShape(Capsule(style: .continuous))
             .gesture(holdGesture, including: isInteractive ? .all : .none)
-            .onDisappear { holdTask?.cancel() }
+            .onAppear {
+                guard let surge else { return }
+                driver.configureHold(surge, holdDuration: effectiveDuration)
+                DSCoreHaptics.shared.prepare()
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                // A surge hold is a live hum: backgrounding mid-hold lets go.
+                if surge != nil, newPhase != .active, phase == .holding { cancel() }
+            }
+            .onDisappear {
+                holdTask?.cancel()
+                driver.cancel()
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
             .accessibilityHint(Self.accessibilityHint)
@@ -229,7 +267,7 @@ public struct DSHoldToConfirm: View {
     /// over, so it never sits on top of the solid accent.
     private func ring(color: Color) -> some View {
         Capsule(style: .continuous)
-            .trim(from: 0, to: progress)
+            .trim(from: 0, to: ringProgress)
             .stroke(color, style: StrokeStyle(lineWidth: Metrics.ringWidth, lineCap: .round))
             .padding(Metrics.ringInset)
             .opacity(isFilled ? 0 : 1)
@@ -254,6 +292,16 @@ public struct DSHoldToConfirm: View {
     // MARK: Choreography
 
     private func begin() {
+        if surge != nil {
+            // The driver is the clock: its timeline fills the ring and steers
+            // the hum each frame, and reports completion via `surgeEvent`. The
+            // hum opens at the curve's first value — often zero — so touch-down
+            // still gets its soft detent.
+            withAnimation(DSPress.animation) { phase = .holding }
+            DSHapticEngine.shared.fire(.soft, intensity: Self.touchDownIntensity)
+            driver.press(at: Date.now.timeIntervalSinceReferenceDate)
+            return
+        }
         // Two transactions on purpose: the press dip is snappy, while the ring
         // charges on its own linear clock over `duration`.
         withAnimation(DSPress.animation) { phase = .holding }
@@ -283,6 +331,13 @@ public struct DSHoldToConfirm: View {
     }
 
     private func cancel() {
+        if surge != nil {
+            // No release tap: the hum sinking away *is* the feedback, and the
+            // ring follows the same spring down.
+            driver.release(at: Date.now.timeIntervalSinceReferenceDate)
+            withAnimation(DSPress.animation) { phase = .idle }
+            return
+        }
         holdTask?.cancel()
         holdTask = nil
         DSHapticEngine.shared.fire(.light)
@@ -298,6 +353,14 @@ public struct DSHoldToConfirm: View {
         guard isEnabled, phase == .idle || phase == .holding else { return }
         holdTask?.cancel()
         holdTask = nil
+        driver.cancel()
+        startConfirmation()
+    }
+
+    /// The surge driver's events. Only completion matters here: the pop and the
+    /// burst are the driver's own business.
+    private func surgeEvent(_ event: DSSurgeDriver.Event) {
+        guard event == .completed, phase == .holding else { return }
         startConfirmation()
     }
 
@@ -338,6 +401,7 @@ public struct DSHoldToConfirm: View {
             try? await Task.sleep(for: Metrics.failureBeat)
             withAnimation(reduceMotion ? DSAnimation.fast : DSAnimation.springSmooth) {
                 progress = 0
+                driver.resetHold()
                 phase = .idle
             }
         }
@@ -389,6 +453,10 @@ public struct DSHoldToConfirm: View {
 
     private var effectiveDuration: Double { Self.clampedDuration(duration) }
 
+    /// What the ring draws: the driver's progress when surging, else the
+    /// animated `progress`.
+    private var ringProgress: CGFloat { surge != nil ? CGFloat(driver.progress) : progress }
+
     private var isInteractive: Bool { phase == .idle || phase == .holding }
 
     /// The pill is solid accent from the moment the ring closes until it re-opens.
@@ -415,6 +483,7 @@ private struct DSHoldToConfirmPreviewHost: View {
     @State private var deleteAttempt = 0
     @State private var quickAttempt = 0
     @State private var refusedAttempt = 0
+    @State private var surgeAttempt = 0
 
     private struct Refused: Error {}
 
@@ -453,6 +522,13 @@ private struct DSHoldToConfirmPreviewHost: View {
                     ) {}
                     .id(quickAttempt)
                     DSButton("Reset", variant: .ghost, size: .small) { quickAttempt += 1 }
+                }
+
+                VStack(alignment: .leading, spacing: DSSpacing.sm) {
+                    Text("Surge — deep hum, light, pop").ds(.title3)
+                    DSHoldToConfirm("Hold to begin", icon: "sparkles", confirmedLabel: "Let's go", surge: .charge) {}
+                        .id(surgeAttempt)
+                    DSButton("Reset", variant: .ghost, size: .small) { surgeAttempt += 1 }
                 }
 
                 VStack(alignment: .leading, spacing: DSSpacing.sm) {
