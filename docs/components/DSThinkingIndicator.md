@@ -53,7 +53,7 @@ struct ThinkingDemo: View {
 |---|---|---|---|
 | `phrases` | `[String]` | `["Thinking", "Weighing options", "Almost there"]` | Cycled in order, looping. A single phrase disables cycling but still assembles once on appear. |
 | `symbol` | `String` | `"sparkles"` | SF Symbol for the leading animated glyph. |
-| `interval` | `TimeInterval` | `2.6` | Seconds each phrase stays before the next one assembles. |
+| `interval` | `TimeInterval` | `2.6` | Seconds each phrase stays before the next one assembles. Raised to at least 0.1; zero, negative, NaN or infinite stops the cycling and shows the first phrase. |
 | `tint` | `Color?` | `nil` | Letter color. Defaults to `theme.ink`. The symbol always uses the theme accent. |
 
 ## Variants
@@ -66,7 +66,7 @@ struct ThinkingDemo: View {
 ## Behavior
 
 - The symbol uses the system's `.breathe.byLayer` and `.variableColor.iterative` effects, filled with the theme accent.
-- The phrase follows a wall-clock schedule, so it never desyncs when the view is re-created, and assembles letter by letter using `DSAnimation.stagger(index:)`.
+- The phrase follows a wall-clock schedule, so it never desyncs when the view is re-created, and assembles letter by letter using `DSAnimation.stagger(index:)`. With one phrase, or an interval that can't drive a schedule, it shows the first phrase and runs no timeline.
 - The row reserves the width of the widest phrase, so nothing around it shifts.
 - No haptics: it is a status indicator, not an interaction.
 - Reduce Motion: the symbol effects turn off and letters stop staggering, but phrases keep cycling as a plain cross-fade, because the phrase is information, not decoration.
