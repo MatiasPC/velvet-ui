@@ -62,26 +62,30 @@ public struct DSThinkingIndicator: View {
 
 
     public var body: some View {
-        TimelineView(.periodic(from: startDate, by: max(interval, 0.1))) { context in
-            let index = phraseIndex(at: context.date)
-            let phrase = phrases.indices.contains(index) ? phrases[index] : ""
-
-            HStack(spacing: Metrics.iconGap) {
-                symbolView
-                phraseView(phrase, index: index)
+        if let cadence = DSThinkingSchedule.cadence(interval: interval, phraseCount: phrases.count) {
+            TimelineView(.periodic(from: startDate, by: cadence)) { context in
+                row(index: DSThinkingSchedule.phraseIndex(
+                    at: context.date.timeIntervalSince(startDate),
+                    cadence: cadence,
+                    phraseCount: phrases.count
+                ))
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(phrase)
-            .accessibilityAddTraits(.updatesFrequently)
+        } else {
+            // One phrase, or an interval that can't drive a schedule (zero,
+            // negative, NaN, infinite): nothing cycles, so no timeline ticks.
+            row(index: 0)
         }
     }
 
-    /// Which phrase should be showing at `date`, derived from wall-clock time
-    /// rather than stored state — nothing to desync on view re-creation.
-    private func phraseIndex(at date: Date) -> Int {
-        guard phrases.count > 1, interval > 0 else { return 0 }
-        let elapsed = max(0, date.timeIntervalSince(startDate))
-        return Int(elapsed / interval) % phrases.count
+    private func row(index: Int) -> some View {
+        let phrase = phrases.indices.contains(index) ? phrases[index] : ""
+        return HStack(spacing: Metrics.iconGap) {
+            symbolView
+            phraseView(phrase, index: index)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(phrase)
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
     // MARK: Symbol
@@ -130,6 +134,35 @@ public struct DSThinkingIndicator: View {
             }
             .animation(reduceMotion ? DSAnimation.fast : nil, value: index)
         }
+    }
+}
+
+// MARK: - Schedule
+
+/// When each phrase shows, as pure arithmetic so it can be tested without a
+/// `TimelineView`. The timeline ticks at `cadence`, and the index is derived
+/// from that same cadence, so a tick never lands between two phrases and a
+/// very short interval can't skip one.
+enum DSThinkingSchedule {
+    /// The shortest time a phrase stays up. Below this the letters can't
+    /// finish assembling and the timeline would tick faster than it can draw.
+    static let minimumInterval: TimeInterval = 0.1
+
+    /// Seconds between phrase changes, or `nil` when nothing should cycle:
+    /// fewer than two phrases, or an interval that isn't a positive, finite
+    /// number. Positive intervals shorter than `minimumInterval` are raised to it.
+    static func cadence(interval: TimeInterval, phraseCount: Int) -> TimeInterval? {
+        guard phraseCount > 1, interval.isFinite, interval > 0 else { return nil }
+        return max(interval, minimumInterval)
+    }
+
+    /// Which phrase shows `elapsed` seconds after the indicator appeared.
+    /// Loops through `0..<phraseCount`; time before the start counts as zero.
+    static func phraseIndex(at elapsed: TimeInterval, cadence: TimeInterval, phraseCount: Int) -> Int {
+        guard phraseCount > 1, cadence.isFinite, cadence > 0 else { return 0 }
+        let steps = (max(0, elapsed) / cadence).rounded(.down)
+        guard steps.isFinite else { return 0 }
+        return Int(steps.truncatingRemainder(dividingBy: Double(phraseCount)))
     }
 }
 
