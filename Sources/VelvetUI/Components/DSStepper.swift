@@ -182,8 +182,6 @@ private struct DSStepperGlyphButton: View {
     let isAtBound: Bool
     let action: () -> Void
 
-    @State private var isPressed = false
-
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
@@ -192,15 +190,8 @@ private struct DSStepperGlyphButton: View {
                 .opacity(isAtBound ? 0.4 : 1)
                 .frame(width: Metrics.hitTarget, height: Metrics.hitTarget)
                 .contentShape(Rectangle())
-                .scaleEffect(isPressed ? DSPress.iconScale : 1.0)
-                .animation(DSPress.animation, value: isPressed)
         }
-        .buttonStyle(.plain)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded { _ in isPressed = false }
-        )
+        .buttonStyle(DSPressButtonStyle(scale: DSPress.iconScale))
     }
 }
 
