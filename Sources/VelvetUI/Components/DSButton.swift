@@ -262,7 +262,6 @@ public struct DSIconButton: View {
     let accessibilityLabel: String?
     let action: () -> Void
 
-    @State private var isPressed = false
     @DSThemed private var theme
 
     /// - Parameters:
@@ -304,15 +303,8 @@ public struct DSIconButton: View {
                 .foregroundStyle(color ?? theme.palette.textPrimary)
                 .frame(width: size, height: size)
                 .contentShape(Rectangle())
-                .scaleEffect(isPressed ? DSPress.iconScale : 1.0)
-                .animation(DSPress.animation, value: isPressed)
         }
-        .buttonStyle(.plain)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded { _ in isPressed = false }
-        )
+        .buttonStyle(DSPressButtonStyle(scale: DSPress.iconScale))
     }
 }
 

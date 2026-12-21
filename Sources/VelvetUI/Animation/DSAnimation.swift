@@ -83,6 +83,42 @@ public enum DSPress {
     public static let animation: Animation = DSAnimation.springSnappy
 }
 
+/// The shared press as a `ButtonStyle`: the label dips to `scale` while the
+/// button is pressed. SwiftUI clears `configuration.isPressed` when a touch is
+/// cancelled, so a press that turns into a scroll inside a `ScrollView`
+/// releases the control instead of leaving it shrunk, and the press never
+/// competes with the scroll for the touch (a `DragGesture(minimumDistance: 0)`
+/// tracking `isPressed` can miss its `onEnded` and does both). Replacing
+/// `.plain` means the style also dims a disabled button itself.
+struct DSPressButtonStyle: ButtonStyle {
+    /// `DSPress.scale` for cards and cells, `DSPress.iconScale` for icon targets.
+    var scale: CGFloat = DSPress.scale
+
+    /// Opacity of a disabled control: clearly unavailable, still legible.
+    static let disabledOpacity: Double = 0.5
+
+    static func opacity(isEnabled: Bool) -> Double { isEnabled ? 1 : disabledOpacity }
+
+    func makeBody(configuration: Configuration) -> some View {
+        DSPressButtonStyleBody(configuration: configuration, scale: scale)
+    }
+}
+
+/// A view, so it can read the environment's `isEnabled`.
+private struct DSPressButtonStyleBody: View {
+    let configuration: ButtonStyleConfiguration
+    let scale: CGFloat
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? scale : 1)
+            .animation(DSPress.animation, value: configuration.isPressed)
+            .opacity(DSPressButtonStyle.opacity(isEnabled: isEnabled))
+    }
+}
+
 // MARK: - Transition Presets
 
 public extension AnyTransition {

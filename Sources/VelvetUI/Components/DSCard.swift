@@ -82,8 +82,6 @@ public struct DSInteractiveCard<Content: View>: View {
     let action: () -> Void
     let content: () -> Content
 
-    @State private var isPressed = false
-
     public init(
         style: DSCardStyle = .elevated,
         padding: CGFloat = DSSpacing.md,
@@ -106,15 +104,8 @@ public struct DSInteractiveCard<Content: View>: View {
             action()
         } label: {
             DSCard(style: style, padding: padding, cornerRadius: cornerRadius, content: content)
-                .scaleEffect(isPressed ? DSPress.scale : 1.0)
-                .animation(DSPress.animation, value: isPressed)
         }
-        .buttonStyle(.plain)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded { _ in isPressed = false }
-        )
+        .buttonStyle(DSPressButtonStyle())
     }
 }
 
