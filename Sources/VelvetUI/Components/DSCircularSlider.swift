@@ -62,6 +62,11 @@ struct DSCircularSliderLogic: Equatable {
     /// Once a drag owns the knob, closer to the centre than this (× radius) the
     /// angle is too twitchy to follow, so the value holds.
     static let deadRadius: Double = 0.2
+    /// A touch that arrives after at least this pause (seconds)…
+    static let resumeInterval: TimeInterval = 0.2
+    /// …and more than this far (× radius) from the last one is a new touch whose
+    /// drag never reported its end, not the same finger moving on.
+    static let resumeJump: Double = 1
 
     let scale: DSSliderScale
 
@@ -133,6 +138,10 @@ struct DSCircularSliderTracker: Equatable {
     private(set) var phase: Phase = .idle
     /// Where the drag being followed started.
     private(set) var start: CGPoint?
+    /// The last touch noted by `resume` and when it arrived, to spot a new touch
+    /// that SwiftUI delivers as part of the old drag.
+    private(set) var lastPoint: CGPoint?
+    private(set) var lastTime: Date?
 
     /// Notes where the drag delivering the next touch started. A start other
     /// than the one being followed is a new drag whose predecessor's end never
@@ -143,6 +152,19 @@ struct DSCircularSliderTracker: Equatable {
         guard start != self.start else { return }
         phase = .idle
         self.start = start
+        lastPoint = nil
+        lastTime = nil
+    }
+
+    /// Notes when and where the next touch arrived, before `move`. A touch that
+    /// comes after a pause and lands more than a radius from the last one is a
+    /// fresh grab: when a lift goes missing (seen on the simulator), SwiftUI can
+    /// deliver the next press as the same drag, start point included, and the
+    /// leap would otherwise read as a jump across the gap to the other end.
+    mutating func resume(at point: CGPoint, time: Date, radius: CGFloat) {
+        if isResumedElsewhere(point, at: time, radius: radius) { phase = .idle }
+        lastPoint = point
+        lastTime = time
     }
 
     /// Feeds one touch location. Returns the fraction along the arc to move to,
@@ -173,6 +195,19 @@ struct DSCircularSliderTracker: Equatable {
     mutating func end() {
         phase = .idle
         start = nil
+        lastPoint = nil
+        lastTime = nil
+    }
+
+    /// Whether `point` is a new touch rather than the last one moving on: it
+    /// arrived after a pause and far from where the last touch was. A real
+    /// finger that rests and then moves again resumes right where it stopped.
+    private func isResumedElsewhere(_ point: CGPoint, at time: Date, radius: CGFloat) -> Bool {
+        guard let lastTime, let lastPoint, radius > 0 else { return false }
+        let pause = time.timeIntervalSince(lastTime)
+        let jump = Double(hypot(point.x - lastPoint.x, point.y - lastPoint.y))
+        return pause >= DSCircularSliderLogic.resumeInterval
+            && jump > DSCircularSliderLogic.resumeJump * Double(radius)
     }
 }
 
@@ -387,6 +422,7 @@ public struct DSCircularSlider<Content: View>: View {
             .onChanged { gesture in
                 guard isEnabled else { return }
                 tracker.begin(at: gesture.startLocation)
+                tracker.resume(at: gesture.location, time: gesture.time, radius: radius)
                 let starting = tracker.phase == .idle
                 guard let fraction = tracker.move(to: gesture.location, center: center, radius: radius) else {
                     return

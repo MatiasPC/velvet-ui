@@ -220,6 +220,58 @@ final class DSCircularSliderTests: XCTestCase {
         XCTAssertEqual(tracker.phase, .idle)
     }
 
+    func testAPressDeliveredAsTheSameDragStartsFresh() {
+        // On the simulator a lift can go missing, and SwiftUI then delivers the
+        // next press as the same drag: same start point, a leap in location.
+        var tracker = DSCircularSliderTracker()
+        let t0 = Date(timeIntervalSinceReferenceDate: 0)
+        let start = point(270, 86)
+        tracker.begin(at: start)
+        tracker.resume(at: start, time: t0, radius: radius)
+        _ = tracker.move(to: start, center: center, radius: radius)
+        let left = point(180, 120)
+        tracker.resume(at: left, time: t0 + 0.05, radius: radius)
+        XCTAssertEqual(tracker.move(to: left, center: center, radius: radius) ?? -1, 1.0 / 6, accuracy: 1e-6)
+
+        // A second later the "same" drag is at 3 o'clock, across the dial.
+        tracker.begin(at: start)
+        let right = point(0, 86)
+        tracker.resume(at: right, time: t0 + 1.5, radius: radius)
+        XCTAssertEqual(tracker.phase, .idle, "A leap after a pause is a new touch.")
+        XCTAssertEqual(tracker.move(to: right, center: center, radius: radius) ?? -1, 225.0 / 270, accuracy: 1e-6,
+                       "Read as a fresh grab, not a jump across the gap to the minimum.")
+        let gap = point(70, 120)
+        tracker.resume(at: gap, time: t0 + 1.6, radius: radius)
+        XCTAssertEqual(tracker.move(to: gap, center: center, radius: radius), 1,
+                       "Into the gap it holds at the maximum it came from.")
+    }
+
+    func testAFastMoveOrAPauseAloneKeepsTheDrag() {
+        var tracker = DSCircularSliderTracker()
+        let t0 = Date(timeIntervalSinceReferenceDate: 0)
+        let start = point(0, 86)
+        tracker.begin(at: start)
+        tracker.resume(at: start, time: t0, radius: radius)
+        _ = tracker.move(to: start, center: center, radius: radius)
+
+        // A finger that rests, then moves on from where it stopped.
+        let near = point(10, 86)
+        tracker.resume(at: near, time: t0 + 2, radius: radius)
+        XCTAssertNotNil(tracked(tracker), "A pause without a leap is the same finger.")
+        _ = tracker.move(to: near, center: center, radius: radius)
+
+        // A leap without a pause: a fast sweep, still the same drag, so the
+        // knob holds at the maximum instead of jumping across the gap.
+        let past = point(150, 120)
+        tracker.resume(at: past, time: t0 + 2.01, radius: radius)
+        XCTAssertNotNil(tracked(tracker), "A quick move is never a new touch.")
+        XCTAssertEqual(tracker.move(to: past, center: center, radius: radius), 1)
+
+        tracker.end()
+        XCTAssertNil(tracker.lastPoint)
+        XCTAssertNil(tracker.lastTime)
+    }
+
     func testAnUnmeasuredDialIgnoresTouches() {
         var tracker = DSCircularSliderTracker()
         XCTAssertNil(tracker.move(to: point(270, 86), center: center, radius: 0))
