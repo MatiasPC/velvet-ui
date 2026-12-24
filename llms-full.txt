@@ -996,6 +996,7 @@ DSToggle(isOn: $notifications).accessibilityLabel("Push notifications")
 ## Behavior
 
 - The knob springs across the track with `DSAnimation.springSnappy`. The track fills with `onColor` (theme accent by default) when on and with the palette border color when off.
+- The touch area reaches at least 44 pt on each axis around the switch (the small track is 26 pt tall), so it's easy to hit in a dense row. The layout size doesn't change.
 - A rigid haptic fires on every change (not when disabled).
 
 ## Accessibility
@@ -1003,6 +1004,7 @@ DSToggle(isOn: $notifications).accessibilityLabel("Push notifications")
 - One accessibility element. Its label is the `label` text; when you use the toggle without a label, add `.accessibilityLabel("…")` yourself.
 - Value is "On" or "Off", with the toggle trait, and it reads as dimmed when `.disabled`.
 - Dynamic Type: the optional label text scales with the user's text size.
+- Reduce Motion: the knob eases across with `DSAnimation.fast` instead of springing.
 
 ## See also
 

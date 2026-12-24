@@ -51,6 +51,7 @@ public struct DSToggle: View {
     let haptic: DSHapticStyle
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @DSThemed private var theme
 
     /// - Parameter onColor: Track fill while on. Defaults to the theme accent.
@@ -78,7 +79,9 @@ public struct DSToggle: View {
                 }
                 switchTrack
             }
-            .contentShape(Rectangle())
+            // The switch keeps its size, but the touch area grows to at least
+            // 44 pt (the small track is 26 pt tall) without changing the layout.
+            .contentShape(.interaction, DSToggleHitArea())
         }
         .buttonStyle(.plain)
         .opacity(isEnabled ? 1 : 0.5)
@@ -97,18 +100,61 @@ public struct DSToggle: View {
                 .fill(theme.palette.textOnPrimary)
                 .frame(width: size.knobSize, height: size.knobSize)
                 .dsShadow(.sm)
-                .offset(x: isOn ? size.travel : -size.travel)
+                .offset(x: DSToggleLogic.knobOffset(isOn: isOn, size: size))
         }
         .frame(width: size.trackWidth, height: size.trackHeight)
-        .animation(DSAnimation.springSnappy, value: isOn)
+        .animation(DSToggleLogic.animation(reduceMotion: reduceMotion), value: isOn)
     }
 
-    static func accessibilityValue(isOn: Bool) -> String { isOn ? "On" : "Off" }
+    static func accessibilityValue(isOn: Bool) -> String { DSToggleLogic.accessibilityValue(isOn: isOn) }
 
     private func toggle() {
         guard isEnabled else { return }
         DSHapticEngine.shared.fire(haptic)
         isOn.toggle()
+    }
+}
+
+// MARK: - Logic
+
+/// The switch's rules, kept pure so `DSToggleTests` can pin them without
+/// rendering.
+enum DSToggleLogic {
+    /// Apple's minimum comfortable touch target.
+    static let minimumHitTarget: CGFloat = DSSpacing.xxl + DSSpacing.sm
+
+    /// Extra touch reach on each side of a `length`-long edge so the touch
+    /// area is at least `minimumHitTarget` along it (none when it already is).
+    static func hitSlop(for length: CGFloat) -> CGFloat {
+        guard length.isFinite else { return 0 }
+        return max(minimumHitTarget - length, 0) / 2
+    }
+
+    /// The touch area around a `rect`: the rect itself, grown on each axis
+    /// that is shorter than `minimumHitTarget`.
+    static func hitRect(around rect: CGRect) -> CGRect {
+        rect.insetBy(dx: -hitSlop(for: rect.width), dy: -hitSlop(for: rect.height))
+    }
+
+    /// Horizontal offset of the knob's centre from the track's centre:
+    /// flush against the right inset when on, the left inset when off.
+    static func knobOffset(isOn: Bool, size: DSToggleSize) -> CGFloat {
+        isOn ? size.travel : -size.travel
+    }
+
+    /// The knob springs across; under Reduce Motion it eases without overshoot.
+    static func animation(reduceMotion: Bool) -> Animation {
+        reduceMotion ? DSAnimation.fast : DSAnimation.springSnappy
+    }
+
+    static func accessibilityValue(isOn: Bool) -> String { isOn ? "On" : "Off" }
+}
+
+/// The toggle's touch area: its own bounds, grown to at least 44 pt on each
+/// axis around the same centre.
+struct DSToggleHitArea: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(DSToggleLogic.hitRect(around: rect))
     }
 }
 
