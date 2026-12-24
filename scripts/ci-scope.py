@@ -82,8 +82,16 @@ def main():
     for line in read(STAGE_SWIFT).splitlines():
         if re.match(r"\s*enum Stage\b", line):
             in_enum = True
+        elif in_enum and line.startswith("}"):
+            in_enum = False   # the enum ends; later enums aren't stages
         elif in_enum and re.match(r"\s*case\s", line):
-            stage_cases.update(re.findall(r"\b(\w+)\b", line.split("case", 1)[1].split("=")[0]))
+            decl = line.split("case", 1)[1].split("=")[0].strip()
+            # Only declarations (`case DSButton, DSCard`), never a switch inside
+            # the enum (`case .OnboardingFlow: return true`), whose `return` and
+            # `true` would otherwise read as stage names.
+            if decl.startswith(".") or ":" in decl:
+                continue
+            stage_cases.update(re.findall(r"\b(\w+)\b", decl))
     struct_to_stage = {m.group(2): m.group(1)
                        for m in re.finditer(r"case \.(\w+):\s*(\w+)\(", read(STAGE_VIEW))}
 
