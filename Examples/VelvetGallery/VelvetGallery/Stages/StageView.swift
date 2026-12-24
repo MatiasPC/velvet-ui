@@ -400,10 +400,21 @@ private struct CodeFieldStage: View {
 private struct ToggleStage: View {
     let autoplay: Bool
     @State private var isOn = false
+    @State private var compact = false
 
     var body: some View {
         DSCard {
-            DSToggle("Push notifications", isOn: $isOn)
+            VStack(alignment: .leading, spacing: DSSpacing.md) {
+                DSToggle("Push notifications", isOn: $isOn)
+                HStack {
+                    Text("Compact layout").ds(.body)
+                        .accessibilityHidden(true)
+                    Spacer()
+                    DSToggle(isOn: $compact, size: .small)
+                        .accessibilityLabel("Compact layout")
+                        .accessibilityIdentifier("toggle.compact")
+                }
+            }
         }
         .task(id: autoplay) {
             guard autoplay else { return }
