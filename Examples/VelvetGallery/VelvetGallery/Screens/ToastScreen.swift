@@ -169,7 +169,7 @@ struct ToastStage: View {
     /// there is time to reach Undo; tapping it restores the photo and confirms.
     private func deletePhoto() {
         photos -= 1
-        toast = DSToastValue("Photo deleted", actionTitle: "Undo", duration: 10) {
+        toast = DSToastValue("Photo deleted", duration: 10, actionTitle: "Undo") {
             photos += 1
             toast = DSToastValue("Photo restored", type: .success)
         }
