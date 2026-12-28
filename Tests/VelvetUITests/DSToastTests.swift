@@ -93,6 +93,117 @@ final class DSToastTests: XCTestCase {
         XCTAssertTrue(DSToastLogic.shouldDismiss(translation: short, predictedEnd: far, edge: .bottom))
     }
 
+    // MARK: - Action
+
+    func testNoActionByDefault() {
+        let value = DSToastValue("Hello")
+        XCTAssertNil(value.actionTitle)
+        XCTAssertNil(value.action)
+        XCTAssertNil(value.visibleActionTitle)
+    }
+
+    /// The button needs both a title and something to run.
+    func testActionButtonNeedsATitleAndAClosure() {
+        XCTAssertEqual(DSToastValue("Deleted", actionTitle: "Undo") {}.visibleActionTitle, "Undo")
+        XCTAssertNil(DSToastValue("Deleted", actionTitle: "Undo").visibleActionTitle, "no closure")
+        XCTAssertNil(DSToastValue("Deleted") {}.visibleActionTitle, "no title")
+        XCTAssertNil(DSToastValue("Deleted", actionTitle: "") {}.visibleActionTitle, "empty title")
+        XCTAssertNil(DSToastValue("Deleted", actionTitle: " \n ") {}.visibleActionTitle, "blank title")
+        XCTAssertEqual(DSToastLogic.visibleActionTitle("  Undo ", hasAction: true), "Undo", "trimmed")
+    }
+
+    @MainActor
+    func testActionRunsTheClosure() {
+        var runs = 0
+        let value = DSToastValue("Deleted", actionTitle: "Undo") { runs += 1 }
+        value.action?()
+        XCTAssertEqual(runs, 1)
+    }
+
+    /// An action doesn't change identity: equality stays per-presentation.
+    func testActionDoesNotAffectIdentity() {
+        let a = DSToastValue("Deleted", actionTitle: "Undo") {}
+        var b = a
+        b.actionTitle = "Restore"
+        XCTAssertEqual(a, b)
+        XCTAssertNotEqual(a, DSToastValue("Deleted", actionTitle: "Undo") {})
+    }
+
+    // MARK: - Dismiss delay
+
+    func testPlainToastWaitsItsDuration() {
+        XCTAssertEqual(DSToastLogic.dismissDelay(for: DSToastValue("a"), voiceOverRunning: false), 2.5)
+        XCTAssertEqual(DSToastLogic.dismissDelay(for: DSToastValue("a", duration: 1), voiceOverRunning: true), 1,
+                       "VoiceOver doesn't pin a toast without an action")
+    }
+
+    func testStickyToastNeverDismissesItself() {
+        XCTAssertNil(DSToastLogic.dismissDelay(for: DSToastValue("a", duration: 0), voiceOverRunning: false))
+        XCTAssertNil(DSToastLogic.dismissDelay(for: DSToastValue("a", duration: .nan) {}, voiceOverRunning: false))
+        XCTAssertNil(DSToastLogic.dismissDelay(
+            for: DSToastValue("a", duration: 0, actionTitle: "Undo") {}, voiceOverRunning: false
+        ))
+    }
+
+    /// Long enough to read the message and reach the button.
+    func testActionToastStaysAtLeastTheMinimum() {
+        let min = DSToastLogic.actionMinimumDuration
+        XCTAssertGreaterThanOrEqual(min, 4)
+        let short = DSToastValue("Deleted", duration: 1, actionTitle: "Undo") {}
+        XCTAssertEqual(DSToastLogic.dismissDelay(for: short, voiceOverRunning: false), min)
+        let long = DSToastValue("Deleted", duration: min + 5, actionTitle: "Undo") {}
+        XCTAssertEqual(DSToastLogic.dismissDelay(for: long, voiceOverRunning: false), min + 5)
+    }
+
+    /// A title with no closure (or a blank title) shows no button, so the
+    /// toast keeps its own duration.
+    func testUnusableActionKeepsTheDuration() {
+        let noClosure = DSToastValue("a", duration: 1, actionTitle: "Undo")
+        XCTAssertEqual(DSToastLogic.dismissDelay(for: noClosure, voiceOverRunning: true), 1)
+        let blank = DSToastValue("a", duration: 1, actionTitle: " ") {}
+        XCTAssertEqual(DSToastLogic.dismissDelay(for: blank, voiceOverRunning: true), 1)
+    }
+
+    /// Reaching the button takes VoiceOver swipes; a timer would race them.
+    func testActionToastWaitsForVoiceOver() {
+        let value = DSToastValue("Deleted", actionTitle: "Undo") {}
+        XCTAssertNil(DSToastLogic.dismissDelay(for: value, voiceOverRunning: true))
+    }
+
+    // MARK: - After the action
+
+    func testActionToastIsClearedAfterItsAction() {
+        let value = DSToastValue("Deleted", actionTitle: "Undo") {}
+        XCTAssertTrue(DSToastLogic.shouldClearAfterAction(presentedID: value.id, current: value))
+    }
+
+    /// An Undo that confirms with "Restored" keeps the confirmation on screen.
+    func testToastPresentedByTheActionSurvives() {
+        let value = DSToastValue("Deleted", actionTitle: "Undo") {}
+        let restored = DSToastValue("Restored", type: .success)
+        XCTAssertFalse(DSToastLogic.shouldClearAfterAction(presentedID: value.id, current: restored))
+        XCTAssertFalse(DSToastLogic.shouldClearAfterAction(presentedID: value.id, current: nil))
+    }
+
+    // MARK: - Action touch area
+
+    func testActionHitAreaReaches44Points() {
+        let rect = CGRect(x: 100, y: 10, width: 48, height: 24)
+        let hit = DSToastLogic.actionHitRect(around: rect)
+        XCTAssertEqual(DSToastLogic.actionMinimumHitTarget, 44)
+        XCTAssertEqual(hit.height, 44)
+        XCTAssertEqual(hit.width, 48, "already wide enough")
+        XCTAssertEqual(hit.midX, rect.midX)
+        XCTAssertEqual(hit.midY, rect.midY)
+    }
+
+    func testActionHitAreaNeverShrinksOrBreaks() {
+        let big = CGRect(x: 0, y: 0, width: 80, height: 60)
+        XCTAssertEqual(DSToastLogic.actionHitRect(around: big), big)
+        let narrow = CGRect(x: 0, y: 0, width: 20, height: 20)
+        XCTAssertEqual(DSToastLogic.actionHitRect(around: narrow).size, CGSize(width: 44, height: 44))
+    }
+
     // MARK: - Auto-dismiss wait
 
     func testWaitCompletesWhenNotCancelled() async {

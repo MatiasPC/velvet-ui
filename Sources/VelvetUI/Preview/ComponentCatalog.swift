@@ -622,6 +622,7 @@ struct ComponentCatalog: View {
                         DSToast("Action completed!", type: .success)
                         DSToast("Something went wrong", type: .error)
                         DSToast("Check your connection", type: .warning)
+                        DSToast("Message archived", actionTitle: "Undo") {}
                     }
                 }
 
@@ -640,6 +641,11 @@ struct ComponentCatalog: View {
                                 }
                                 DSButton("Sticky", variant: .ghost, size: .small) {
                                     presentedToast = DSToastValue("Uploading…", type: .info, duration: 0)
+                                }
+                                DSButton("Undo", variant: .ghost, size: .small) {
+                                    presentedToast = DSToastValue("Message archived", actionTitle: "Undo") {
+                                        presentedToast = DSToastValue("Message restored", type: .success)
+                                    }
                                 }
                             }
                         }

@@ -112,11 +112,16 @@ private enum ToastStay: CaseIterable, Hashable {
 struct ToastStage: View {
     let autoplay: Bool
     @State private var toast: DSToastValue?
+    @State private var photos = 12
 
     var body: some View {
         DSCard {
             VStack(spacing: DSSpacing.sm) {
                 Text("Photo library").ds(.title3)
+                Text("\(photos) photos")
+                    .ds(.callout, color: DSColors.textSecondary)
+                    .accessibilityIdentifier("toast.photos")
+                    .accessibilityValue("\(photos)")
                 DSButton("Save", isFullWidth: true) {
                     toast = DSToastValue("Saved to your library", type: .success)
                 }
@@ -128,6 +133,9 @@ struct ToastStage: View {
                 }
                 DSButton("Update", variant: .secondary, isFullWidth: true) {
                     toast = DSToastValue("New version available", type: .info)
+                }
+                DSButton("Delete photo", variant: .ghost, isFullWidth: true) {
+                    deletePhoto()
                 }
             }
         }
@@ -147,7 +155,23 @@ struct ToastStage: View {
                 await stagePause(2.8)
                 toast = DSToastValue("New version available", type: .info, duration: 1.8)
                 await stagePause(2.8)
+                // An action toast: Undo brings the photo back and confirms it.
+                deletePhoto()
+                await stagePause(2.4)
+                let undo = toast?.action
+                undo?()   // what a tap on Undo runs
+                await stagePause(2.8)
             }
+        }
+    }
+
+    /// Deletes one photo and offers to bring it back. The toast stays 10 s so
+    /// there is time to reach Undo; tapping it restores the photo and confirms.
+    private func deletePhoto() {
+        photos -= 1
+        toast = DSToastValue("Photo deleted", actionTitle: "Undo", duration: 10) {
+            photos += 1
+            toast = DSToastValue("Photo restored", type: .success)
         }
     }
 }

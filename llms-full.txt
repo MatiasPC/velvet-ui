@@ -103,6 +103,7 @@ Velvet targets iOS 18+ and macOS 15+.
 | Status label / unread count | `DSBadge(_:variant:)`, `DSCountBadge(count:)` | |
 | Person | `DSAvatar(name:imageURL:size:)` | Falls back to initials; VoiceOver reads the name. |
 | Transient message | `.dsToast($toast, edge:)` with `DSToastValue(_:type:duration:)` | Slides in, fires its haptic, auto-dismisses, flicks away, announces itself. `DSToast(_:type:)` is the bare banner. |
+| Undo after a delete, archive or send | `DSToastValue(_:type:duration:actionTitle:action:)` with `.dsToast` | One text button; a tap runs the action and dismisses. Present a confirmation from the action if you want one; it stays up. |
 | Nothing to show | `DSEmptyState(icon:title:message:actionTitle:action:)` | |
 | Loading layout | `.dsSkeleton(isLoading)` or `DSSkeleton` blocks | |
 | Progress | `DSCircularProgress`, `DSLinearProgress`, `DSGradientProgress`, `DSStepProgress` | |
@@ -3129,9 +3130,46 @@ struct ToastStickyDemo: View {
 }
 ```
 
+### An action: Undo
+
+Pass `actionTitle:` and an `action` closure to put one text button on the toast, the usual way to take back a delete, archive or send. Tapping it runs the action and dismisses the toast:
+
+```swift
+import VelvetUI
+
+struct ToastUndoDemo: View {
+    @State private var toast: DSToastValue?
+    @State private var messages = ["Lunch on Friday?", "Your receipt", "Weekly digest"]
+
+    var body: some View {
+        DSScreen(backdrop: true) {
+            VStack(spacing: DSSpacing.sm) {
+                ForEach(messages, id: \.self) { message in
+                    DSButton("Archive \(message)", variant: .secondary, isFullWidth: true) {
+                        archive(message)
+                    }
+                }
+            }
+            .dsScreenPadding()
+        }
+        .dsToast($toast, edge: .bottom)
+    }
+
+    private func archive(_ message: String) {
+        guard let index = messages.firstIndex(of: message) else { return }
+        messages.remove(at: index)
+        toast = DSToastValue("Message archived", actionTitle: "Undo") {
+            messages.insert(message, at: min(index, messages.count))
+        }
+    }
+}
+```
+
+An action toast stays up at least 5 seconds (`DSToastLogic.actionMinimumDuration`), whatever its `duration`. If the action presents a new toast (for example "Message restored"), that one stays on screen.
+
 ### The bare banner
 
-`DSToast(_:type:)` is just the view: no timer, no animation, no haptic. Use it when you need full control over presentation (for example inside your own overlay). You then decide when it appears, fire the haptic and dismiss it:
+`DSToast(_:type:actionTitle:action:)` is just the view: no timer, no animation, no haptic. Use it when you need full control over presentation (for example inside your own overlay). You then decide when it appears, fire the haptic and dismiss it:
 
 ```swift
 import VelvetUI
@@ -3170,14 +3208,18 @@ struct ToastManualDemo: View {
 |---|---|---|---|
 | `_ message` | `String` | required | The message text. |
 | `type` | `DSToastType` | `.info` | `.success`, `.error`, `.warning` or `.info`. |
+| `actionTitle` | `String?` | `nil` | Title of a trailing text button, such as "Undo". |
+| `action` | `(@MainActor () -> Void)?` | `nil` | Runs when the button is tapped. The bare banner doesn't dismiss itself. |
 
-`DSToastValue(_:type:duration:)`, one toast to present:
+`DSToastValue(_:type:duration:actionTitle:action:)`, one toast to present:
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `_ message` | `String` | required | The message text. |
 | `type` | `DSToastType` | `.info` | Icon, color, haptic and VoiceOver prefix. |
-| `duration` | `Double` | `2.5` | Seconds on screen. `0` or less (or not finite) is sticky. |
+| `duration` | `Double` | `2.5` | Seconds on screen. `0` or less (or not finite) is sticky. With an action, at least 5. |
+| `actionTitle` | `String?` | `nil` | Title of the toast's one action, such as "Undo". The button shows only with a non-empty title and an `action`. |
+| `action` | `(@MainActor () -> Void)?` | `nil` | Runs on a tap of the button, then the toast dismisses (unless the action presented a new toast). |
 
 `.dsToast(_:edge:)`, apply it once at the screen root:
 
@@ -3201,7 +3243,8 @@ struct ToastManualDemo: View {
 - **Replace.** Assigning a new `DSToastValue` swaps the toast on screen in place: the old banner is removed at once, never faded out beneath the new one, so two toasts never overlap. The timer restarts with the new toast's own `duration`, and the haptic and VoiceOver announcement fire again. Two values with the same text are still two presentations.
 - **Auto-dismiss.** One timer per presentation, cancelled by a replacement, a manual dismissal (`toast = nil`) or a flick, so a stale timer never clears a newer toast.
 - **Flick to dismiss.** Drag the toast toward its edge: past `DSSpacing.xl`, or with enough speed to project past `DSSpacing.massive`, and it leaves from where you let go; otherwise it springs back (`springSnappy`). Dragging it into the screen resists. It slides in and out on `springGentle`.
-- **Haptic.** The presenter fires the type's haptic as the toast appears. `DSToast` on its own fires none.
+- **Haptic.** The presenter fires the type's haptic as the toast appears. `DSToast` on its own fires none, except a `.light` tap on its action button.
+- **Action.** The button sits at the trailing edge in `theme.ink` (`.buttonSmall`), presses with `DSPress`, and keeps the banner's height while its touch area reaches 44 pt. An action toast waits at least 5 seconds before it leaves by itself.
 - Under Reduce Motion the slide becomes a short fade (`DSAnimation.fast`) and a snap-back is a short curve rather than a spring. Dragging still follows your finger.
 - The modifier draws in an overlay on the view it modifies. Apply it at the screen root so the banner lands inside the safe area. To run a top and a bottom toast independently, stack two `.dsToast` modifiers, each with its own binding.
 
@@ -3210,6 +3253,7 @@ struct ToastManualDemo: View {
 - One element: VoiceOver reads it as "<Type>: <message>" with the types "Success", "Error", "Warning" and "Info" (for example "Success: Saved to your library").
 - It is announced when it appears (and again for a replacement), so users hear it without moving focus. Keep it on screen long enough to be useful, and consider longer timeouts for errors.
 - The presenter adds a "Dismiss" accessibility action, so a sticky toast can be cleared without a drag.
+- The action stays inside the one element as a named accessibility action ("Undo"), so VoiceOver users pick it from the actions rotor without hunting for a second stop. While VoiceOver is running, a toast with an action doesn't dismiss itself: it stays until it's used, flicked, dismissed or replaced.
 - The icon is decorative; the type is spoken as the prefix.
 - The text uses `.ds(.callout)`, which scales with Dynamic Type.
 

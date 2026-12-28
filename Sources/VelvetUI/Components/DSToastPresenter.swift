@@ -5,7 +5,8 @@ import SwiftUI
 // `DSToastValue?` to any view with `.dsToast($toast)` and the modifier floats
 // the toast in from the chosen edge, fires the type's haptic, auto-dismisses
 // after its duration, and lets the user flick it away. Setting the binding to a
-// new value replaces the current toast; setting it to `nil` dismisses it.
+// new value replaces the current toast; setting it to `nil` dismisses it. A
+// toast can carry one action ("Undo"): tapping it runs the action and dismisses.
 //
 // Idiomatic, like `.alert(item:)`: no `withAnimation` at the call site (the
 // modifier owns its motion) and no presentation controller to wire up. The
@@ -14,7 +15,8 @@ import SwiftUI
 
 // MARK: - Value
 
-/// One toast to present: its message, kind, and how long it stays up.
+/// One toast to present: its message, kind, how long it stays up, and an
+/// optional action such as "Undo".
 public struct DSToastValue: Identifiable, Equatable {
     public let id = UUID()
     public var message: String
@@ -22,11 +24,32 @@ public struct DSToastValue: Identifiable, Equatable {
     /// Seconds on screen before it auto-dismisses. `0` or less pins it until the
     /// binding is cleared (useful for a toast with its own dismiss affordance).
     public var duration: Double
+    /// The title of the toast's one action, such as "Undo". The button shows
+    /// only when there is both a non-empty title and an `action`.
+    public var actionTitle: String?
+    /// Runs when the user taps the action (or picks it in VoiceOver's actions).
+    /// The toast dismisses itself afterwards, unless the action presented a new one.
+    public var action: (@MainActor () -> Void)?
 
-    public init(_ message: String, type: DSToastType = .info, duration: Double = 2.5) {
+    /// A toast with an optional action. A toast with an action stays up at least
+    /// `DSToastLogic.actionMinimumDuration` seconds, and until it is cleared while
+    /// VoiceOver is running, so there is time to reach the button.
+    ///
+    ///     toast = DSToastValue("Photo deleted", actionTitle: "Undo") {
+    ///         library.restoreLastDeleted()
+    ///     }
+    public init(
+        _ message: String,
+        type: DSToastType = .info,
+        duration: Double = 2.5,
+        actionTitle: String? = nil,
+        action: (@MainActor () -> Void)? = nil
+    ) {
         self.message = message
         self.type = type
         self.duration = duration
+        self.actionTitle = actionTitle
+        self.action = action
     }
 
     /// Identity is per-presentation: two values with the same text are still two
@@ -37,6 +60,12 @@ public struct DSToastValue: Identifiable, Equatable {
 
     /// False for a sticky toast (`duration` of zero or less, or not finite).
     var autoDismisses: Bool { duration > 0 && duration.isFinite }
+
+    /// The action button's title, or `nil` when the toast has no usable action
+    /// (no closure, or a title that is empty or only whitespace).
+    var visibleActionTitle: String? {
+        DSToastLogic.visibleActionTitle(actionTitle, hasAction: action != nil)
+    }
 }
 
 // MARK: - Edge
@@ -84,6 +113,46 @@ enum DSToastLogic {
             || outward(predictedEnd, edge: edge) > projectedDismissDistance
     }
 
+    /// The title to show on the action button, trimmed, or `nil` when there is
+    /// no action to run or the title is empty or only whitespace.
+    static func visibleActionTitle(_ title: String?, hasAction: Bool) -> String? {
+        guard hasAction, let trimmed = title?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty else { return nil }
+        return trimmed
+    }
+
+    /// The shortest time a toast with an action stays up, whatever its
+    /// `duration`: long enough to read the message and reach the button.
+    static let actionMinimumDuration: Double = 5
+
+    /// Seconds until `value` dismisses itself, or `nil` when it stays until it is
+    /// cleared: a sticky toast, or a toast with an action while VoiceOver runs
+    /// (reaching the button takes a swipe or two, and a timer would race it).
+    static func dismissDelay(for value: DSToastValue, voiceOverRunning: Bool) -> Double? {
+        guard value.autoDismisses else { return nil }
+        guard value.visibleActionTitle != nil else { return value.duration }
+        return voiceOverRunning ? nil : max(value.duration, actionMinimumDuration)
+    }
+
+    /// After the toast `presentedID` ran its action: true when it is still the
+    /// one on screen, so the presenter clears it. False when the action already
+    /// presented a new toast (an "Undo" that confirms with "Restored"), or
+    /// cleared it, which must not be undone.
+    static func shouldClearAfterAction(presentedID: UUID, current: DSToastValue?) -> Bool {
+        current?.id == presentedID
+    }
+
+    /// The touch area of the action button: its bounds, grown on each axis that
+    /// is shorter than 44 pt, around the same centre.
+    static let actionMinimumHitTarget: CGFloat = DSSpacing.xxl + DSSpacing.sm
+
+    static func actionHitRect(around rect: CGRect) -> CGRect {
+        func slop(_ length: CGFloat) -> CGFloat {
+            length.isFinite ? max(actionMinimumHitTarget - length, 0) / 2 : 0
+        }
+        return rect.insetBy(dx: -slop(rect.width), dy: -slop(rect.height))
+    }
+
     /// Waits `seconds`. True when the full wait elapsed; false when the task was
     /// cancelled first (a replacement or a dismissal owns the slot now), in which
     /// case the caller must not clear anything.
@@ -105,6 +174,7 @@ private struct DSToastModifier: ViewModifier {
 
     @State private var dragOffset: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     func body(content: Content) -> some View {
         content
@@ -135,9 +205,11 @@ private struct DSToastModifier: ViewModifier {
                 // Restarts on every change of identity, so a replacement gets a full
                 // fresh duration, and is cancelled by a dismissal (manual, flick or
                 // `nil`) before it can fire.
-                guard let current = toast, current.autoDismisses else { return }
+                guard let current = toast,
+                      let delay = DSToastLogic.dismissDelay(for: current, voiceOverRunning: voiceOverEnabled)
+                else { return }
                 let id = current.id
-                guard await DSToastLogic.wait(current.duration), toast?.id == id else { return }
+                guard await DSToastLogic.wait(delay), toast?.id == id else { return }
                 toast = nil
             }
     }
@@ -147,10 +219,21 @@ private struct DSToastModifier: ViewModifier {
     /// transition makes that swap a cut: the old banner never fades out beneath
     /// the new one.
     private func banner(_ current: DSToastValue) -> some View {
-        DSToast(current.message, type: current.type)
+        DSToast(current.message, type: current.type, actionTitle: current.visibleActionTitle) {
+            perform(current)
+        }
             .id(current.id)
             .transition(.identity)
             .accessibilityAction(named: "Dismiss") { toast = nil }
+    }
+
+    /// Runs the toast's action, then dismisses it unless the action presented
+    /// another toast or cleared this one itself.
+    private func perform(_ current: DSToastValue) {
+        current.action?()
+        if DSToastLogic.shouldClearAfterAction(presentedID: current.id, current: toast) {
+            toast = nil
+        }
     }
 
     // MARK: Motion
@@ -196,7 +279,8 @@ public extension View {
     /// Set the binding to a `DSToastValue` to show it; it auto-dismisses after
     /// its `duration` (unless `duration <= 0`), or the user can flick it toward
     /// `edge`. Assigning a new value replaces the current toast and restarts the
-    /// timer; `nil` dismisses.
+    /// timer; `nil` dismisses. A value with an `actionTitle` and `action` shows a
+    /// button; tapping it runs the action and dismisses the toast.
     ///
     ///     @State private var toast: DSToastValue?
     ///     // ...
@@ -240,6 +324,11 @@ private struct DSToastPreviewHost: View {
                 }
                 DSButton("Sticky (bottom)", variant: .ghost, isFullWidth: true) {
                     bottomToast = DSToastValue("Uploading…", type: .warning, duration: 0)
+                }
+                DSButton("Undo (bottom)", variant: .ghost, isFullWidth: true) {
+                    bottomToast = DSToastValue("Photo deleted", actionTitle: "Undo") {
+                        topToast = DSToastValue("Photo restored", type: .success)
+                    }
                 }
             }
 

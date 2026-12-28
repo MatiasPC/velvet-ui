@@ -206,6 +206,35 @@ enum DocSnippetsDisplay {
     }
     // END ToastStickyDemo
 
+    // BEGIN ToastUndoDemo
+    struct ToastUndoDemo: View {
+        @State private var toast: DSToastValue?
+        @State private var messages = ["Lunch on Friday?", "Your receipt", "Weekly digest"]
+
+        var body: some View {
+            DSScreen(backdrop: true) {
+                VStack(spacing: DSSpacing.sm) {
+                    ForEach(messages, id: \.self) { message in
+                        DSButton("Archive \(message)", variant: .secondary, isFullWidth: true) {
+                            archive(message)
+                        }
+                    }
+                }
+                .dsScreenPadding()
+            }
+            .dsToast($toast, edge: .bottom)
+        }
+
+        private func archive(_ message: String) {
+            guard let index = messages.firstIndex(of: message) else { return }
+            messages.remove(at: index)
+            toast = DSToastValue("Message archived", actionTitle: "Undo") {
+                messages.insert(message, at: min(index, messages.count))
+            }
+        }
+    }
+    // END ToastUndoDemo
+
     // BEGIN ToastManualDemo
     struct ToastManualDemo: View {
         @State private var showsToast = false
@@ -506,6 +535,7 @@ final class DocSnippetsDisplayTests: XCTestCase {
         _ = DocSnippetsDisplay.ListDemo()
         _ = DocSnippetsDisplay.ToastDemo()
         _ = DocSnippetsDisplay.ToastStickyDemo()
+        _ = DocSnippetsDisplay.ToastUndoDemo()
         _ = DocSnippetsDisplay.ToastManualDemo()
         _ = DocSnippetsDisplay.EmptyStateDemo()
         _ = DocSnippetsDisplay.ProgressDemo()
