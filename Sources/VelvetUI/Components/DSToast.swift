@@ -73,7 +73,7 @@ public struct DSToast: View {
 
     /// The button's title when there is both a non-empty title and an action.
     private var visibleActionTitle: String? {
-        DSToastLogic.visibleActionTitle(actionTitle, hasAction: action != nil)
+        DSToastActionLogic.visibleActionTitle(actionTitle, hasAction: action != nil)
     }
 
     public var body: some View {
@@ -136,10 +136,33 @@ public struct DSToast: View {
     }
 }
 
+/// The banner's action rules, kept here (not in the presenter) so `DSToast.swift`
+/// compiles on its own when copied with `DSEmptyState`.
+enum DSToastActionLogic {
+    /// The title to show on the action button, trimmed, or `nil` when there is
+    /// no action to run or the title is empty or only whitespace.
+    static func visibleActionTitle(_ title: String?, hasAction: Bool) -> String? {
+        guard hasAction, let trimmed = title?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty else { return nil }
+        return trimmed
+    }
+
+    /// The touch area of the action button: its bounds, grown on each axis that
+    /// is shorter than 44 pt, around the same centre.
+    static let actionMinimumHitTarget: CGFloat = DSSpacing.xxl + DSSpacing.sm
+
+    static func actionHitRect(around rect: CGRect) -> CGRect {
+        func slop(_ length: CGFloat) -> CGFloat {
+            length.isFinite ? max(actionMinimumHitTarget - length, 0) / 2 : 0
+        }
+        return rect.insetBy(dx: -slop(rect.width), dy: -slop(rect.height))
+    }
+}
+
 /// The action button's touch area: at least 44 pt on each axis.
 struct DSToastActionHitArea: Shape {
     func path(in rect: CGRect) -> Path {
-        Path(DSToastLogic.actionHitRect(around: rect))
+        Path(DSToastActionLogic.actionHitRect(around: rect))
     }
 }
 

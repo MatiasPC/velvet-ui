@@ -64,7 +64,7 @@ public struct DSToastValue: Identifiable, Equatable {
     /// The action button's title, or `nil` when the toast has no usable action
     /// (no closure, or a title that is empty or only whitespace).
     var visibleActionTitle: String? {
-        DSToastLogic.visibleActionTitle(actionTitle, hasAction: action != nil)
+        DSToastActionLogic.visibleActionTitle(actionTitle, hasAction: action != nil)
     }
 }
 
@@ -113,14 +113,6 @@ enum DSToastLogic {
             || outward(predictedEnd, edge: edge) > projectedDismissDistance
     }
 
-    /// The title to show on the action button, trimmed, or `nil` when there is
-    /// no action to run or the title is empty or only whitespace.
-    static func visibleActionTitle(_ title: String?, hasAction: Bool) -> String? {
-        guard hasAction, let trimmed = title?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !trimmed.isEmpty else { return nil }
-        return trimmed
-    }
-
     /// The shortest time a toast with an action stays up, whatever its
     /// `duration`: long enough to read the message and reach the button.
     static let actionMinimumDuration: Double = 5
@@ -140,17 +132,6 @@ enum DSToastLogic {
     /// cleared it, which must not be undone.
     static func shouldClearAfterAction(presentedID: UUID, current: DSToastValue?) -> Bool {
         current?.id == presentedID
-    }
-
-    /// The touch area of the action button: its bounds, grown on each axis that
-    /// is shorter than 44 pt, around the same centre.
-    static let actionMinimumHitTarget: CGFloat = DSSpacing.xxl + DSSpacing.sm
-
-    static func actionHitRect(around rect: CGRect) -> CGRect {
-        func slop(_ length: CGFloat) -> CGFloat {
-            length.isFinite ? max(actionMinimumHitTarget - length, 0) / 2 : 0
-        }
-        return rect.insetBy(dx: -slop(rect.width), dy: -slop(rect.height))
     }
 
     /// Waits `seconds`. True when the full wait elapsed; false when the task was
