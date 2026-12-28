@@ -199,11 +199,13 @@ A cell with an `action` becomes a button with a chevron and a `.light` haptic. S
 **Accessibility:** One element reading "Success: <message>" (Success/Error/Warning/Info); icon hidden. The toast is announced on appear without moving focus. Override with `.accessibilityLabel(...)`. The presenter adds a "Dismiss" action.
 
 ```swift
-DSToast(_ message: String, type: DSToastType = .info)   // .success .error .warning .info
+DSToast(_ message: String, type: DSToastType = .info,   // .success .error .warning .info
+        actionTitle: String? = nil, action: (@MainActor () -> Void)? = nil)
 DSEmptyState(icon:, title:, message:, actionTitle: String? = nil, action: (() -> Void)? = nil)
 
 // Presenter: bind an optional value to the screen
-DSToastValue(_ message: String, type: DSToastType = .info, duration: Double = 2.5)  // duration <= 0 = sticky
+DSToastValue(_ message: String, type: DSToastType = .info, duration: Double = 2.5,  // duration <= 0 = sticky
+             actionTitle: String? = nil, action: (@MainActor () -> Void)? = nil)  // "Undo"
 DSToastEdge { case top, bottom }
 func dsToast(_ toast: Binding<DSToastValue?>, edge: DSToastEdge = .top) -> some View
 ```
@@ -219,6 +221,7 @@ Toast already sits on `.ultraThinMaterial` (solid under Reduce Transparency) wit
 - **Motion.** Slides from `edge` with `.move` + opacity on `springGentle`. Drag toward the edge to flick it away (past `DSSpacing.xl`, or a flick that projects past `DSSpacing.massive`); otherwise it springs back on `springSnappy`. Dragging inward resists at 0.2×. Under Reduce Motion the slide is a `DSAnimation.fast` fade.
 - **Haptics.** `DSToastType.haptic` fires when a toast appears (success/error/warning notification haptics, info `.light`).
 - **Accessibility.** The `.id` re-mounts `DSToast` per presentation, so VoiceOver announces replacements too. A "Dismiss" accessibility action clears it without a drag.
+- **Action.** With an `actionTitle` and `action`, the banner shows a trailing text button (`theme.ink`, 44 pt touch area, `.light` tap). A tap runs the action, then clears the toast only if it's still the one showing, so an action that presents a confirmation keeps it. An action toast waits at least `DSToastLogic.actionMinimumDuration` (5 s), and never dismisses itself while VoiceOver runs. VoiceOver gets the action by name on the one element.
 - Stack two modifiers (one per edge, each with its own binding) to run a top and a bottom toast independently.
 
 

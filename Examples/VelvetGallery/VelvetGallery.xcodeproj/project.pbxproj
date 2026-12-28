@@ -93,6 +93,7 @@
 		C2F40AC349EC5B77AC7D262B /* ListsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54F60FD1D436135BECE7C11C /* ListsScreen.swift */; };
 		C5194095E963E1C2481938F8 /* DSTagFieldUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C6DA82EADE488C4492C17F7 /* DSTagFieldUITests.swift */; };
 		C5CD0CFEE3B0F0BE9C82EDE4 /* DSRatingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79F28F5206CFBE62327ADFF3 /* DSRatingUITests.swift */; };
+		D7A05C3E91B24F68A0C1E2F3 /* DSToastUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A05C3E91B24F68A0C1E2F4 /* DSToastUITests.swift */; };
 		C6F6D0916F8E3695148A1D4C /* DSToggleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0209E53A967E5DF92667FB3 /* DSToggleUITests.swift */; };
 		C7E33F7794E796364E49D36C /* CompareSliderScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BAE3FC058584ABEBBFEF6E9 /* CompareSliderScreen.swift */; };
 		C9FE1EFFF036F1CEB945A8F7 /* SwipeDeckScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95E43FFCF32CA998A923EA9 /* SwipeDeckScreen.swift */; };
@@ -218,6 +219,7 @@
 		B81FF28240007F62A7A90C02 /* ThinkingIndicatorScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkingIndicatorScreen.swift; sourceTree = "<group>"; };
 		BAF050A6D2EB9A21C888DCA3 /* CountdownScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownScreen.swift; sourceTree = "<group>"; };
 		BB994B3C1E8422B53394EBBA /* TabBarScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarScreen.swift; sourceTree = "<group>"; };
+		D7A05C3E91B24F68A0C1E2F4 /* DSToastUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSToastUITests.swift; sourceTree = "<group>"; };
 		C0209E53A967E5DF92667FB3 /* DSToggleUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSToggleUITests.swift; sourceTree = "<group>"; };
 		C30ADFEB2EB1100E306730CF /* ChipScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChipScreen.swift; sourceTree = "<group>"; };
 		C5CF5FEA525DE9323DFD176F /* DSRangeSliderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DSRangeSliderUITests.swift; sourceTree = "<group>"; };
@@ -293,6 +295,7 @@
 				611552994124F6486BD17935 /* DSSwipeDeckUITests.swift */,
 				5C6DA82EADE488C4492C17F7 /* DSTagFieldUITests.swift */,
 				349FD097D3C6BA6C568BCA9E /* DSTextFieldUITests.swift */,
+				D7A05C3E91B24F68A0C1E2F4 /* DSToastUITests.swift */,
 				C0209E53A967E5DF92667FB3 /* DSToggleUITests.swift */,
 				EE4F8DE33ABE17D80377AB7C /* DSTypewriterTextUITests.swift */,
 				85A0046AD418962F7C3CD632 /* DSWaveformUITests.swift */,
@@ -662,6 +665,7 @@
 				E08A237137A9F96D1B3CDB75 /* DSSwipeDeckUITests.swift in Sources */,
 				C5194095E963E1C2481938F8 /* DSTagFieldUITests.swift in Sources */,
 				07E462F2EEA410AE4E886699 /* DSTextFieldUITests.swift in Sources */,
+				D7A05C3E91B24F68A0C1E2F3 /* DSToastUITests.swift in Sources */,
 				C6F6D0916F8E3695148A1D4C /* DSToggleUITests.swift in Sources */,
 				151CAA9FD22ED98A5D973618 /* DSTypewriterTextUITests.swift in Sources */,
 				EFB6ADB176EF8FE1362F88F8 /* DSWaveformUITests.swift in Sources */,

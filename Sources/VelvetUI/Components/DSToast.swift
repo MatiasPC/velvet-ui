@@ -51,13 +51,29 @@ public struct DSToast: View {
     static let corner: DSCorner = .control
     let message: String
     let type: DSToastType
+    let actionTitle: String?
+    let action: (@MainActor () -> Void)?
 
     @DSThemed private var theme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    public init(_ message: String, type: DSToastType = .info) {
+    /// The banner. Pass `actionTitle` and `action` for a trailing button such as
+    /// "Undo"; the bare banner only runs `action`, so dismiss it yourself.
+    public init(
+        _ message: String,
+        type: DSToastType = .info,
+        actionTitle: String? = nil,
+        action: (@MainActor () -> Void)? = nil
+    ) {
         self.message = message
         self.type = type
+        self.actionTitle = actionTitle
+        self.action = action
+    }
+
+    /// The button's title when there is both a non-empty title and an action.
+    private var visibleActionTitle: String? {
+        DSToastLogic.visibleActionTitle(actionTitle, hasAction: action != nil)
     }
 
     public var body: some View {
@@ -71,6 +87,10 @@ public struct DSToast: View {
                 .ds(.callout)
 
             Spacer()
+
+            if let title = visibleActionTitle {
+                actionButton(title)
+            }
         }
         .padding(.horizontal, DSSpacing.md)
         .padding(.vertical, DSSpacing.sm)
@@ -84,6 +104,7 @@ public struct DSToast: View {
         .padding(.horizontal, DSSpacing.screenHorizontal)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Self.accessibilityLabel(message: message, type: type))
+        .modifier(DSToastActionAccessibility(title: visibleActionTitle, perform: performAction))
         .onAppear {
             AccessibilityNotification.Announcement(Self.accessibilityLabel(message: message, type: type)).post()
         }
@@ -91,6 +112,49 @@ public struct DSToast: View {
 
     static func accessibilityLabel(message: String, type: DSToastType) -> String {
         "\(type.accessibilityName): \(message)"
+    }
+
+    // MARK: Action
+
+    /// A text button in the theme's ink, at the trailing edge. It keeps the
+    /// banner's height and reaches 44 pt of touch area through its content shape.
+    private func actionButton(_ title: String) -> some View {
+        Button(action: performAction) {
+            Text(title)
+                .ds(.buttonSmall, color: theme.ink)
+                .padding(.horizontal, DSSpacing.xs)
+                .frame(minHeight: DSSpacing.xl)
+                .contentShape(.interaction, DSToastActionHitArea())
+        }
+        .buttonStyle(DSPressButtonStyle())
+    }
+
+    private func performAction() {
+        guard let action else { return }
+        DSHapticEngine.shared.fire(.light)
+        action()
+    }
+}
+
+/// The action button's touch area: at least 44 pt on each axis.
+struct DSToastActionHitArea: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path(DSToastLogic.actionHitRect(around: rect))
+    }
+}
+
+/// The banner is one VoiceOver element, so its button is offered as a named
+/// action ("Undo") in the actions rotor instead of a separate stop.
+private struct DSToastActionAccessibility: ViewModifier {
+    let title: String?
+    let perform: @MainActor () -> Void
+
+    func body(content: Content) -> some View {
+        if let title {
+            content.accessibilityAction(named: Text(title)) { perform() }
+        } else {
+            content
+        }
     }
 }
 

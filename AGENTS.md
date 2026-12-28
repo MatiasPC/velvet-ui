@@ -94,6 +94,7 @@ Velvet targets iOS 18+ and macOS 15+.
 | Status label / unread count | `DSBadge(_:variant:)`, `DSCountBadge(count:)` | |
 | Person | `DSAvatar(name:imageURL:size:)` | Falls back to initials; VoiceOver reads the name. |
 | Transient message | `.dsToast($toast, edge:)` with `DSToastValue(_:type:duration:)` | Slides in, fires its haptic, auto-dismisses, flicks away, announces itself. `DSToast(_:type:)` is the bare banner. |
+| Undo after a delete, archive or send | `DSToastValue(_:type:duration:actionTitle:action:)` with `.dsToast` | One text button; a tap runs the action and dismisses. Present a confirmation from the action if you want one; it stays up. |
 | Nothing to show | `DSEmptyState(icon:title:message:actionTitle:action:)` | |
 | Loading layout | `.dsSkeleton(isLoading)` or `DSSkeleton` blocks | |
 | Progress | `DSCircularProgress`, `DSLinearProgress`, `DSGradientProgress`, `DSStepProgress` | |

@@ -408,7 +408,7 @@
     {
       "name": "DSToast",
       "category": "feedback",
-      "summary": "Success, error, warning and info toasts: present with .dsToast for auto-dismiss, replacement and flick-to-dismiss, announced by VoiceOver.",
+      "summary": "Success, error, warning and info toasts: present with .dsToast for auto-dismiss, replacement and flick-to-dismiss, with an optional Undo-style action, announced by VoiceOver.",
       "symbols": [
         "DSToast",
         "DSToastType",
