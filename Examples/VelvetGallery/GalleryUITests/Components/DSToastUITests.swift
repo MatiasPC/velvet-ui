@@ -22,7 +22,10 @@ final class DSToastUITests: XCTestCase {
         XCTAssertEqual(photos.stringValue, "12")
 
         app.element("Delete photo").tap()
-        XCTAssertTrue(photos.waitForValue("11"), "Got \(photos.stringValue ?? "nil")")
+        // With a toast on screen one accessibility snapshot has taken over 10 s
+        // on a loaded runner, so this wait gets room for two of them. The value
+        // must still be exactly "11"; the toast is sticky, so nothing races it.
+        XCTAssertTrue(photos.waitForValue("11", timeout: 30), "Got \(photos.stringValue ?? "nil")")
 
         let toast = app.element("Info: Photo deleted")
         XCTAssertTrue(toast.waitForExistence(timeout: 10))
@@ -38,7 +41,7 @@ final class DSToastUITests: XCTestCase {
         toast.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
             .withOffset(CGVector(dx: -60, dy: 0))
             .tap()
-        XCTAssertTrue(photos.waitForValue("12"), "Got \(photos.stringValue ?? "nil")")
+        XCTAssertTrue(photos.waitForValue("12", timeout: 30), "Got \(photos.stringValue ?? "nil")")
 
         // The action presented a confirmation, which replaced the action toast.
         XCTAssertTrue(app.element("Success: Photo restored").waitForExistence(timeout: 10))
