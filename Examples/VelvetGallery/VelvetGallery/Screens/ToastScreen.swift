@@ -165,11 +165,13 @@ struct ToastStage: View {
         }
     }
 
-    /// Deletes one photo and offers to bring it back. The toast stays 10 s so
-    /// there is time to reach Undo; tapping it restores the photo and confirms.
+    /// Deletes one photo and offers to bring it back. The toast is sticky
+    /// (`duration: 0`): it stays until Undo, a flick or the next toast, so the
+    /// UI test never races its timer on a slow runner. Tapping Undo restores
+    /// the photo and confirms.
     private func deletePhoto() {
         photos -= 1
-        toast = DSToastValue("Photo deleted", duration: 10, actionTitle: "Undo") {
+        toast = DSToastValue("Photo deleted", duration: 0, actionTitle: "Undo") {
             photos += 1
             toast = DSToastValue("Photo restored", type: .success)
         }
