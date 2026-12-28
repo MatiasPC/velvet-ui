@@ -109,7 +109,7 @@ final class DSToastTests: XCTestCase {
         XCTAssertNil(DSToastValue("Deleted") {}.visibleActionTitle, "no title")
         XCTAssertNil(DSToastValue("Deleted", actionTitle: "") {}.visibleActionTitle, "empty title")
         XCTAssertNil(DSToastValue("Deleted", actionTitle: " \n ") {}.visibleActionTitle, "blank title")
-        XCTAssertEqual(DSToastLogic.visibleActionTitle("  Undo ", hasAction: true), "Undo", "trimmed")
+        XCTAssertEqual(DSToastActionLogic.visibleActionTitle("  Undo ", hasAction: true), "Undo", "trimmed")
     }
 
     @MainActor
@@ -189,8 +189,8 @@ final class DSToastTests: XCTestCase {
 
     func testActionHitAreaReaches44Points() {
         let rect = CGRect(x: 100, y: 10, width: 48, height: 24)
-        let hit = DSToastLogic.actionHitRect(around: rect)
-        XCTAssertEqual(DSToastLogic.actionMinimumHitTarget, 44)
+        let hit = DSToastActionLogic.actionHitRect(around: rect)
+        XCTAssertEqual(DSToastActionLogic.actionMinimumHitTarget, 44)
         XCTAssertEqual(hit.height, 44)
         XCTAssertEqual(hit.width, 48, "already wide enough")
         XCTAssertEqual(hit.midX, rect.midX)
@@ -199,9 +199,9 @@ final class DSToastTests: XCTestCase {
 
     func testActionHitAreaNeverShrinksOrBreaks() {
         let big = CGRect(x: 0, y: 0, width: 80, height: 60)
-        XCTAssertEqual(DSToastLogic.actionHitRect(around: big), big)
+        XCTAssertEqual(DSToastActionLogic.actionHitRect(around: big), big)
         let narrow = CGRect(x: 0, y: 0, width: 20, height: 20)
-        XCTAssertEqual(DSToastLogic.actionHitRect(around: narrow).size, CGSize(width: 44, height: 44))
+        XCTAssertEqual(DSToastActionLogic.actionHitRect(around: narrow).size, CGSize(width: 44, height: 44))
     }
 
     // MARK: - Auto-dismiss wait
